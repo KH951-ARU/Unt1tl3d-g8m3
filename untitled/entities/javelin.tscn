@@ -1,0 +1,22 @@
+[gd_scene format=3 uid="uid://dfi6d782hxhl0"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_ryciu"]
+radius = 0.45
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_1n2e5"]
+
+[node name="CharacterBody3D" type="CharacterBody3D" unique_id=1502086871]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=659467825]
+shape = SubResource("CapsuleShape3D_ryciu")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=1242705197]
+mesh = SubResource("CapsuleMesh_1n2e5")
+
+[node name="CameraPivot" type="Node3D" parent="." unique_id=538666597]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+
+[node name="SpringArm3D" type="SpringArm3D" parent="CameraPivot" unique_id=2048932877]
+spring_length = 4.5
+
+[node name="Camera3D" type="Camera3D" parent="CameraPivot/SpringArm3D" unique_id=2139313248]
