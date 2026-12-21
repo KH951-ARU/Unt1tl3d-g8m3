@@ -2,7 +2,7 @@
 .godot/
 
 # Export presets (can hold signing keys or credentials)
-export_presets.cfg
+
 
 # Build outputs
 builds/
