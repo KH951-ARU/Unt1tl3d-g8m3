@@ -1,11 +1,14 @@
 [gd_scene format=3 uid="uid://dfi6d782hxhl0"]
 
+[ext_resource type="Script" uid="uid://cfx02slscxrmh" path="res://entities/javelin/javelin_controller.gd" id="1_d870s"]
+
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_ryciu"]
 radius = 0.45
 
 [sub_resource type="CapsuleMesh" id="CapsuleMesh_1n2e5"]
 
-[node name="CharacterBody3D" type="CharacterBody3D" unique_id=1502086871]
+[node name="Player" type="CharacterBody3D" unique_id=1502086871]
+script = ExtResource("1_d870s")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=659467825]
 shape = SubResource("CapsuleShape3D_ryciu")

@@ -1,0 +1,30 @@
+[gd_scene format=3 uid="uid://7q20yj3dq506"]
+
+[ext_resource type="PackedScene" uid="uid://dfi6d782hxhl0" path="res://entities/javelin/javelin.tscn" id="1_s4vm7"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_wwe0s"]
+lightmap_size_hint = Vector2i(512, 512)
+size = Vector3(100, 1, 100)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_s4vm7"]
+size = Vector3(100, 1, 100)
+
+[node name="Test Room" type="Node3D" unique_id=2058109652]
+
+[node name="Floor" type="StaticBody3D" parent="." unique_id=1386492527]
+disable_mode = 1
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Floor" unique_id=1258660000]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.48694158, 0)
+mesh = SubResource("BoxMesh_wwe0s")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Floor" unique_id=1530846766]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.49750137, 0)
+shape = SubResource("BoxShape3D_s4vm7")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=741630217]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7153413, 0)
+light_energy = 7.37
+
+[node name="CharacterBody3D" parent="." unique_id=1502086871 instance=ExtResource("1_s4vm7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1638396, 0)

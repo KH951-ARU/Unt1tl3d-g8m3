@@ -1,0 +1,140 @@
+extends CharacterBody3D
+
+enum MoveState { GROUND, FLIGHT, HOVER }
+
+@export var flight_allowed: bool = true
+
+@export_group("Ground Movement")
+@export var walk_speed: float = 8.0
+@export var jump_velocity: float = 9.0
+@export var gravity: float = 22.0
+
+@export_group("Flight & Hover")
+@export var flight_speed: float = 24.0
+@export var hover_speed: float = 9.0
+@export var vertical_thrust: float = 8.0
+@export var acceleration: float = 10.0
+
+@export_group("Thruster Heat")
+@export var max_heat: float = 100.0
+@export var flight_heat_per_sec: float = 14.0
+@export var hover_heat_per_sec: float = 9.0
+@export var cool_per_sec: float = 28.0
+@export var overheat_resume_threshold: float = 25.0
+
+@export_group("Camera")
+@export var mouse_sensitivity: float = 0.0025
+
+@onready var camera_pivot: Node3D = $CameraPivot
+@onready var camera: Camera3D = $CameraPivot/SpringArm3D/Camera3D
+
+var state: MoveState = MoveState.GROUND
+var heat: float = 0.0
+var overheated: bool = false
+var in_cooling_water: bool = false
+
+const REQUIRED_ACTIONS: Array[StringName] = [
+	&"move_left",
+	&"move_right",
+	&"move_forward",
+	&"move_back",
+	&"jump",
+	&"toggle_flight",
+	&"toggle_hover",
+	&"ascend",
+	&"descend",
+]
+
+func _ready() -> void:
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	for action in REQUIRED_ACTIONS:
+		if not InputMap.has_action(action):
+			push_warning("Missing Input Map action: %s (using built-in key fallback)" % action)
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		rotate_y(-event.relative.x * mouse_sensitivity)
+		camera_pivot.rotate_x(-event.relative.y * mouse_sensitivity)
+		camera_pivot.rotation.x = clamp(camera_pivot.rotation.x, deg_to_rad(-70.0), deg_to_rad(70.0))
+
+	if event.is_action_pressed("ui_cancel"):
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+	if _action_just_pressed(&"toggle_flight", KEY_SHIFT) and flight_allowed and not overheated:
+		state = MoveState.GROUND if state == MoveState.FLIGHT else MoveState.FLIGHT
+
+	if _action_just_pressed(&"toggle_hover", KEY_C) and flight_allowed and not overheated:
+		state = MoveState.GROUND if state == MoveState.HOVER else MoveState.HOVER
+
+func _physics_process(delta: float) -> void:
+	update_heat(delta)
+
+	match state:
+		MoveState.GROUND:
+			process_ground(delta)
+		MoveState.FLIGHT:
+			process_flight(delta)
+		MoveState.HOVER:
+			process_hover(delta)
+
+	move_and_slide()
+
+	if is_on_floor() and state != MoveState.GROUND and velocity.y <= 0.0:
+		state = MoveState.GROUND
+
+func process_ground(delta: float) -> void:
+	if not is_on_floor():
+		velocity.y -= gravity * delta
+	elif _action_just_pressed(&"jump", KEY_SPACE):
+		velocity.y = jump_velocity
+
+	var input_dir: Vector2 = _get_move_vector()
+	var wish_dir: Vector3 = (global_basis * Vector3(input_dir.x, 0.0, input_dir.y)).normalized()
+	velocity.x = move_toward(velocity.x, wish_dir.x * walk_speed, acceleration * 4.0 * delta)
+	velocity.z = move_toward(velocity.z, wish_dir.z * walk_speed, acceleration * 4.0 * delta)
+
+func process_flight(delta: float) -> void:
+	var input_dir: Vector2 = _get_move_vector()
+	var cam_basis: Basis = camera.global_basis
+	var steer: Vector3 = (-cam_basis.z) * max(-input_dir.y, 0.35) + cam_basis.x * input_dir.x
+	velocity = velocity.lerp(steer.normalized() * flight_speed, acceleration * delta)
+
+func process_hover(delta: float) -> void:
+	var input_dir: Vector2 = _get_move_vector()
+	var wish_dir: Vector3 = (global_basis * Vector3(input_dir.x, 0.0, input_dir.y)).normalized()
+	var up: float = 1.0 if _action_pressed(&"ascend", KEY_E) else 0.0
+	var down: float = 1.0 if _action_pressed(&"descend", KEY_Q) else 0.0
+	var target_vel := Vector3(wish_dir.x * hover_speed, (up - down) * vertical_thrust, wish_dir.z * hover_speed)
+	velocity = velocity.lerp(target_vel, acceleration * delta)
+
+func update_heat(delta: float) -> void:
+	if state == MoveState.FLIGHT:
+		heat = min(max_heat, heat + flight_heat_per_sec * (0.25 if in_cooling_water else 1.0) * delta)
+	elif state == MoveState.HOVER:
+		heat = min(max_heat, heat + hover_heat_per_sec * (0.25 if in_cooling_water else 1.0) * delta)
+	else:
+		heat = max(0.0, heat - cool_per_sec * (2.0 if in_cooling_water else 1.0) * delta)
+
+	if heat >= max_heat:
+		overheated = true
+		state = MoveState.GROUND
+	elif overheated and heat <= overheat_resume_threshold:
+		overheated = false
+
+func _get_move_vector() -> Vector2:
+	var x: float = (1.0 if _action_pressed(&"move_right", KEY_D) else 0.0) - (1.0 if _action_pressed(&"move_left", KEY_A) else 0.0)
+	var y: float = (1.0 if _action_pressed(&"move_back", KEY_S) else 0.0) - (1.0 if _action_pressed(&"move_forward", KEY_W) else 0.0)
+	return Vector2(x, y).limit_length(1.0)
+
+func _action_pressed(action: StringName, fallback_key: Key) -> bool:
+	if InputMap.has_action(action) and Input.is_action_pressed(action):
+		return true
+	return Input.is_physical_key_pressed(fallback_key)
+
+func _action_just_pressed(action: StringName, fallback_key: Key) -> bool:
+	if InputMap.has_action(action) and Input.is_action_just_pressed(action):
+		return true
+	return Input.is_physical_key_pressed(fallback_key) and state == MoveState.GROUND and is_on_floor() if action == &"jump" else false
