@@ -1,3 +1,33 @@
-# Godot 4+ specific ignores
+# Godot 4 generated cache and imported binary copies
+.godot/
+
+# Export presets (can hold signing keys or credentials)
+export_presets.cfg
+
+# Build outputs
+builds/
+export/
+*.exe
+*.pck
+*.zip
+*.dmg
+*.apk
+*.aab
+
+# Compiled translations
+*.translation
+
+# Mono / C# build artifacts (if using Godot .NET)
+.mono/
+data_*/
+mono_crash.*.json
+*.csproj
+*.sln
+bin/
+obj/
+
+# OS metadata
+.DS_Store
+Thumbs.db# Godot 4+ specific ignores
 .godot/
 /android/
