@@ -32,6 +32,8 @@ var state: MoveState = MoveState.GROUND
 var heat: float = 0.0
 var overheated: bool = false
 var in_cooling_water: bool = false
+var _prev_fallback_down: Dictionary = {}
+var _takeoff_grace: float = 0.0
 
 const REQUIRED_ACTIONS: Array[StringName] = [
 	&"move_left",
@@ -47,6 +49,7 @@ const REQUIRED_ACTIONS: Array[StringName] = [
 
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	print("Mode initialized: %s" % MoveState.keys()[state])
 	for action in REQUIRED_ACTIONS:
 		if not InputMap.has_action(action):
 			push_warning("Missing Input Map action: %s (using built-in key fallback)" % action)
@@ -63,13 +66,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
-	if _action_just_pressed(&"toggle_flight", KEY_SHIFT) and flight_allowed and not overheated:
-		state = MoveState.GROUND if state == MoveState.FLIGHT else MoveState.FLIGHT
-
-	if _action_just_pressed(&"toggle_hover", KEY_C) and flight_allowed and not overheated:
-		state = MoveState.GROUND if state == MoveState.HOVER else MoveState.HOVER
-
 func _physics_process(delta: float) -> void:
+	if _takeoff_grace > 0.0:
+		_takeoff_grace = max(0.0, _takeoff_grace - delta)
+
+	_handle_mode_toggles()
 	update_heat(delta)
 
 	match state:
@@ -82,8 +83,40 @@ func _physics_process(delta: float) -> void:
 
 	move_and_slide()
 
-	if is_on_floor() and state != MoveState.GROUND and velocity.y <= 0.0:
-		state = MoveState.GROUND
+	if _takeoff_grace <= 0.0 and is_on_floor() and state != MoveState.GROUND and velocity.y <= 0.0:
+		_set_state(MoveState.GROUND, "landed")
+
+func _handle_mode_toggles() -> void:
+	if _action_just_pressed(&"toggle_flight", KEY_SHIFT):
+		if flight_allowed and not overheated:
+			var next_state := MoveState.GROUND if state == MoveState.FLIGHT else MoveState.FLIGHT
+			_set_state(next_state, "flight toggle")
+		else:
+			print("Flight blocked (flight_allowed=%s, overheated=%s)" % [flight_allowed, overheated])
+
+	if _action_just_pressed(&"toggle_hover", KEY_C):
+		if flight_allowed and not overheated:
+			var next_state := MoveState.GROUND if state == MoveState.HOVER else MoveState.HOVER
+			_set_state(next_state, "hover toggle")
+		else:
+			print("Hover blocked (flight_allowed=%s, overheated=%s)" % [flight_allowed, overheated])
+
+func _set_state(new_state: MoveState, reason: String = "") -> void:
+	if new_state == state:
+		return
+	var old_name: String = MoveState.keys()[state]
+	var new_name: String = MoveState.keys()[new_state]
+	state = new_state
+
+	if new_state == MoveState.HOVER or new_state == MoveState.FLIGHT:
+		_takeoff_grace = 0.25
+		if is_on_floor():
+			velocity.y = max(velocity.y, 6.0)
+
+	if reason.is_empty():
+		print("Mode changed: %s -> %s" % [old_name, new_name])
+	else:
+		print("Mode changed: %s -> %s (%s)" % [old_name, new_name, reason])
 
 func process_ground(delta: float) -> void:
 	if not is_on_floor():
@@ -107,8 +140,10 @@ func process_hover(delta: float) -> void:
 	var wish_dir: Vector3 = (global_basis * Vector3(input_dir.x, 0.0, input_dir.y)).normalized()
 	var up: float = 1.0 if _action_pressed(&"ascend", KEY_E) else 0.0
 	var down: float = 1.0 if _action_pressed(&"descend", KEY_Q) else 0.0
-	var target_vel := Vector3(wish_dir.x * hover_speed, (up - down) * vertical_thrust, wish_dir.z * hover_speed)
-	velocity = velocity.lerp(target_vel, acceleration * delta)
+	var target_y: float = (up - down) * vertical_thrust
+	velocity.x = lerp(velocity.x, wish_dir.x * hover_speed, acceleration * delta)
+	velocity.z = lerp(velocity.z, wish_dir.z * hover_speed, acceleration * delta)
+	velocity.y = move_toward(velocity.y, target_y, vertical_thrust * 6.0 * delta)
 
 func update_heat(delta: float) -> void:
 	if state == MoveState.FLIGHT:
@@ -118,11 +153,13 @@ func update_heat(delta: float) -> void:
 	else:
 		heat = max(0.0, heat - cool_per_sec * (2.0 if in_cooling_water else 1.0) * delta)
 
-	if heat >= max_heat:
+	if heat >= max_heat and not overheated:
 		overheated = true
-		state = MoveState.GROUND
+		print("Thrusters overheated (heat=%.1f)" % heat)
+		_set_state(MoveState.GROUND, "overheated")
 	elif overheated and heat <= overheat_resume_threshold:
 		overheated = false
+		print("Thrusters cooled enough to resume (heat=%.1f)" % heat)
 
 func _get_move_vector() -> Vector2:
 	var x: float = (1.0 if _action_pressed(&"move_right", KEY_D) else 0.0) - (1.0 if _action_pressed(&"move_left", KEY_A) else 0.0)
@@ -135,6 +172,10 @@ func _action_pressed(action: StringName, fallback_key: Key) -> bool:
 	return Input.is_physical_key_pressed(fallback_key)
 
 func _action_just_pressed(action: StringName, fallback_key: Key) -> bool:
-	if InputMap.has_action(action) and Input.is_action_just_pressed(action):
-		return true
-	return Input.is_physical_key_pressed(fallback_key) and state == MoveState.GROUND and is_on_floor() if action == &"jump" else false
+	var down_now: bool = Input.is_physical_key_pressed(fallback_key)
+	var was_down: bool = _prev_fallback_down.get(fallback_key, false)
+	_prev_fallback_down[fallback_key] = down_now
+
+	if InputMap.has_action(action):
+		return Input.is_action_just_pressed(action)
+	return down_now and not was_down
