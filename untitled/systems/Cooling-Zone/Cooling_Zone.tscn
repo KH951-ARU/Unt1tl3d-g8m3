@@ -1,0 +1,9 @@
+[gd_scene format=3 uid="uid://d14f1kxde4f6"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_aaqo6"]
+size = Vector3(10, 4, 10)
+
+[node name="CoolingZone" type="Area3D" unique_id=587251658]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1991452865]
+shape = SubResource("BoxShape3D_aaqo6")
