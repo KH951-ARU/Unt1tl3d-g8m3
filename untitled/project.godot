@@ -122,9 +122,9 @@ jump={
 "meta_pressed": false,
 "pressed": false,
 "keycode": 0,
-"physical_keycode": 77,
+"physical_keycode": 32,
 "key_label": 0,
-"unicode": 109,
+"unicode": 32,
 "location": 0,
 "echo": false,
 "script": null
