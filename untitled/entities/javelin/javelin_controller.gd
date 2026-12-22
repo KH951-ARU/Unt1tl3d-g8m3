@@ -3,6 +3,7 @@ extends CharacterBody3D
 enum MoveState { GROUND, FLIGHT, HOVER }
 
 @export var flight_allowed: bool = true
+@export var class_data: JavelinClassData
 
 @export_group("Ground Movement")
 @export var walk_speed: float = 8.0
@@ -27,11 +28,13 @@ enum MoveState { GROUND, FLIGHT, HOVER }
 
 @onready var camera_pivot: Node3D = $CameraPivot
 @onready var camera: Camera3D = $CameraPivot/SpringArm3D/Camera3D
+@onready var health: HealthComponent = get_node_or_null("HealthComponent")
 
 var state: MoveState = MoveState.GROUND
 var heat: float = 0.0
 var overheated: bool = false
 var in_cooling_water: bool = false
+
 var _prev_fallback_down: Dictionary = {}
 var _takeoff_grace: float = 0.0
 
@@ -46,6 +49,9 @@ const REQUIRED_ACTIONS: Array[StringName] = [
 	&"ascend",
 	&"descend",
 ]
+var _jumps_used: int = 0
+var _max_jumps: int = 1
+var _hover_heat_mult: float = 1.0
 
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -53,6 +59,26 @@ func _ready() -> void:
 	for action in REQUIRED_ACTIONS:
 		if not InputMap.has_action(action):
 			push_warning("Missing Input Map action: %s (using built-in key fallback)" % action)
+	if class_data != null:
+		apply_class_data(class_data)
+	else:
+		push_warning("Javelin: No class_data assigned in Inspector; using default stats.")
+
+func apply_class_data(data: JavelinClassData) -> void:
+	if data == null:
+		return
+	class_data = data
+	walk_speed = data.walk_speed
+	flight_speed = data.flight_speed
+	_max_jumps = max(data.max_jumps, 1)
+	_hover_heat_mult = data.hover_heat_multiplier
+
+	if health != null:
+		health.initialize_from_class(data)
+	else:
+		push_warning("Javelin: HealthComponent child node not found.")
+
+	print("Equipped Javelin class: %s" % data.class_name_str)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
@@ -119,10 +145,14 @@ func _set_state(new_state: MoveState, reason: String = "") -> void:
 		print("Mode changed: %s -> %s (%s)" % [old_name, new_name, reason])
 
 func process_ground(delta: float) -> void:
-	if not is_on_floor():
+	if is_on_floor():
+		_jumps_used = 0
+	else:
 		velocity.y -= gravity * delta
-	elif _action_just_pressed(&"jump", KEY_SPACE):
+
+	if _action_just_pressed(&"jump", KEY_SPACE) and _jumps_used < _max_jumps:
 		velocity.y = jump_velocity
+		_jumps_used += 1
 
 	var input_dir: Vector2 = _get_move_vector()
 	var wish_dir: Vector3 = (global_basis * Vector3(input_dir.x, 0.0, input_dir.y)).normalized()
@@ -149,7 +179,7 @@ func update_heat(delta: float) -> void:
 	if state == MoveState.FLIGHT:
 		heat = min(max_heat, heat + flight_heat_per_sec * (0.25 if in_cooling_water else 1.0) * delta)
 	elif state == MoveState.HOVER:
-		heat = min(max_heat, heat + hover_heat_per_sec * (0.25 if in_cooling_water else 1.0) * delta)
+		heat = min(max_heat, heat + hover_heat_per_sec * _hover_heat_mult * (0.25 if in_cooling_water else 1.0) * delta)
 	else:
 		heat = max(0.0, heat - cool_per_sec * (2.0 if in_cooling_water else 1.0) * delta)
 

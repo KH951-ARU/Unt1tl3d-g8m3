@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="JavelinClassData" format=3 uid="uid://b6hprf0jqshkq"]
+
+[ext_resource type="Script" uid="uid://dhuy8p8qr47jh" path="res://systems/loadout/Javelin_class_data.gd" id="1_0yfhc"]
+
+[resource]
+script = ExtResource("1_0yfhc")
+class_name_str = "Colossus"
+archetype = 1
+combo_bonus = 1
+max_armor = 3000.0
+max_shield = 0.0
+walk_speed = 6.5
+metadata/_custom_type_script = "uid://dhuy8p8qr47jh"
