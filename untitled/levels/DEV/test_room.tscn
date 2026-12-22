@@ -1,9 +1,18 @@
 [gd_scene format=3 uid="uid://7q20yj3dq506"]
 
+[ext_resource type="Material" uid="uid://brpkt1qhdtpi2" path="res://assets/materials/mat_prototype_blue.tres" id="1_4cv1s"]
 [ext_resource type="PackedScene" uid="uid://dfi6d782hxhl0" path="res://entities/javelin/javelin.tscn" id="1_s4vm7"]
+[ext_resource type="Texture2D" uid="uid://daehq2op7g5kr" path="res://assets/textures/prototype_512x512_blue1.png" id="2_qkupp"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_todv0"]
+albedo_texture = ExtResource("2_qkupp")
+uv2_world_triplanar = true
+texture_filter = 0
 
 [sub_resource type="BoxMesh" id="BoxMesh_wwe0s"]
-lightmap_size_hint = Vector2i(512, 512)
+lightmap_size_hint = Vector2i(1004, 516)
+material = SubResource("StandardMaterial3D_todv0")
+add_uv2 = true
 size = Vector3(100, 1, 100)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_s4vm7"]
@@ -16,6 +25,7 @@ disable_mode = 1
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Floor" unique_id=1258660000]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.48694158, 0)
+material_override = ExtResource("1_4cv1s")
 mesh = SubResource("BoxMesh_wwe0s")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Floor" unique_id=1530846766]
