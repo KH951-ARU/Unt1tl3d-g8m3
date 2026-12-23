@@ -1,0 +1,262 @@
+class_name WeaponManager
+extends Node
+
+signal weapon_switched(slot_index: int, weapon: WeaponData)
+signal ammo_changed(current_mag: int, reserve_ammo: int)
+signal reload_started(duration: float)
+signal hit_confirmed(target: Node, damage: float, is_crit: bool)
+
+@export var primary_weapon: WeaponData
+@export var secondary_weapon: WeaponData
+@export var camera: Camera3D
+@export var muzzle_point: Node3D
+
+
+var _slots: Array[WeaponData] = [null, null]
+var _mag_ammo: Array[int] = [0, 0]
+var _reserve_ammo: Array[int] = [0, 0]
+
+var active_slot: int = 0
+var _fire_cooldown: float = 0.0
+var _reload_timer: float = 0.0
+var _is_reloading: bool = false
+var _trigger_released: bool = true
+var _prev_tab_down: bool = false
+var _prev_reload_down: bool = false
+
+func _ready() -> void:
+	equip_weapon(0, primary_weapon)
+	equip_weapon(1, secondary_weapon)
+	switch_slot(0)
+
+func equip_weapon(slot: int, data: WeaponData, archetype: int = -1) -> bool:
+	if slot < 0 or slot > 1:
+		return false
+	if data != null and archetype != -1 and not data.can_equip(archetype as JavelinClassData.Archetype):
+		push_warning("%s cannot be equipped by this Javelin class." % data.weapon_name)
+		return false
+
+	_slots[slot] = data
+	_mag_ammo[slot] = data.magazine_size if data != null else 0
+	_reserve_ammo[slot] = data.max_reserve_ammo if data != null else 0
+
+	if slot == active_slot:
+		_is_reloading = false
+		weapon_switched.emit(active_slot, data)
+		_emit_ammo()
+	return true
+
+func validate_for_archetype(archetype: JavelinClassData.Archetype) -> void:
+	for slot in 2:
+		if _slots[slot] != null and not _slots[slot].can_equip(archetype):
+			push_warning("Unequipped %s (restricted for current class)." % _slots[slot].weapon_name)
+			equip_weapon(slot, null)
+	if _slots[active_slot] == null and _slots[1 - active_slot] != null:
+		switch_slot(1 - active_slot)
+
+func switch_slot(new_slot: int) -> void:
+	if new_slot < 0 or new_slot > 1 or _slots[new_slot] == null:
+		return
+	active_slot = new_slot
+	_is_reloading = false
+	_fire_cooldown = 0.15
+	weapon_switched.emit(active_slot, get_active_weapon())
+	_emit_ammo()
+	print("Switched to slot %d: %s" % [active_slot + 1, get_active_weapon().weapon_name])
+
+func get_active_weapon() -> WeaponData:
+	return _slots[active_slot]
+
+func _process(delta: float) -> void:
+	var weapon := get_active_weapon()
+	if weapon == null:
+		return
+
+	if _fire_cooldown > 0.0:
+		_fire_cooldown -= delta
+
+	if _is_reloading:
+		_reload_timer -= delta
+		if _reload_timer <= 0.0:
+			_finish_reload()
+		return
+
+	if _just_pressed(&"reload", KEY_R, true):
+		start_reload()
+		return
+
+	if _just_pressed(&"swap_weapon", KEY_TAB, false):
+		switch_slot(1 - active_slot)
+		return
+
+	var firing := _is_firing()
+	if not firing:
+		_trigger_released = true
+		return
+
+	if weapon.fire_mode == WeaponData.FireMode.SEMI_AUTO and not _trigger_released:
+		return
+
+	if _fire_cooldown <= 0.0:
+		_trigger_released = false
+		_fire_shot(weapon)
+
+func _fire_shot(weapon: WeaponData) -> void:
+	if _mag_ammo[active_slot] <= 0:
+		start_reload()
+		return
+
+	_mag_ammo[active_slot] -= 1
+	_fire_cooldown = 1.0 / max(weapon.fire_rate, 0.1)
+	_emit_ammo()
+
+	for i in weapon.pellets_per_shot:
+		_perform_raycast(weapon)
+
+	if _mag_ammo[active_slot] == 0 and _reserve_ammo[active_slot] > 0:
+		start_reload()
+
+func _perform_raycast(weapon: WeaponData) -> void:
+	if camera == null:
+		return
+
+	var space_state := camera.get_world_3d().direct_space_state
+	var origin := camera.global_position
+	var forward := -camera.global_basis.z
+
+	var spread_rad := deg_to_rad(weapon.spread_degrees)
+	var dir := forward.rotated(camera.global_basis.x, randf_range(-spread_rad, spread_rad))
+	dir = dir.rotated(camera.global_basis.y, randf_range(-spread_rad, spread_rad)).normalized()
+
+	var end_pos := origin + dir * weapon.max_range
+	var query := PhysicsRayQueryParameters3D.create(origin, end_pos)
+	query.exclude = [get_parent()]
+	var hit := space_state.intersect_ray(query)
+
+	var tracer_start := muzzle_point.global_position if muzzle_point != null else origin + camera.global_basis.x * 0.35 - camera.global_basis.y * 0.25
+	var tracer_end: Vector3 = hit["position"] if not hit.is_empty() else end_pos
+	_spawn_tracer(tracer_start, tracer_end, weapon.damage_type)
+
+	if hit.is_empty():
+		return
+
+	var collider: Node = hit["collider"]
+	var is_crit: bool = collider.is_in_group("weak_point")
+	var target_root: Node = collider.get_parent() if is_crit else collider
+	var dmg: float = weapon.calculate_shot_damage(is_crit)
+
+	var health_comp: HealthComponent = target_root.get_node_or_null("HealthComponent")
+	var hit_shield := false
+	if health_comp != null:
+		hit_shield = health_comp.current_shield > 0.0
+		health_comp.take_damage(dmg, weapon.damage_type)
+		hit_confirmed.emit(target_root, dmg, is_crit)
+		print("Hit %s for %.1f%s" % [target_root.name, dmg, " (CRIT)" if is_crit else ""])
+
+	_spawn_impact_sparks(hit["position"], hit["normal"], is_crit, hit_shield)
+
+func _spawn_tracer(from_pos: Vector3, to_pos: Vector3, dmg_type: HealthComponent.DamageType) -> void:
+	var mesh_instance := MeshInstance3D.new()
+	var imm_mesh := ImmediateMesh.new()
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_color = _get_element_color(dmg_type)
+
+	imm_mesh.surface_begin(Mesh.PRIMITIVE_LINES, mat)
+	imm_mesh.surface_add_vertex(from_pos)
+	imm_mesh.surface_add_vertex(to_pos)
+	imm_mesh.surface_end()
+
+	mesh_instance.mesh = imm_mesh
+	get_tree().current_scene.add_child(mesh_instance)
+
+	await get_tree().create_timer(0.05).timeout
+	if is_instance_valid(mesh_instance):
+		mesh_instance.queue_free()
+
+func _spawn_impact_sparks(pos: Vector3, normal: Vector3, is_crit: bool, hit_shield: bool) -> void:
+	var particles := CPUParticles3D.new()
+	particles.emitting = false
+	particles.one_shot = true
+	particles.explosiveness = 1.0
+	particles.amount = 10 if is_crit else 6
+	particles.lifetime = 0.25
+	particles.direction = normal
+	particles.spread = 55.0
+	particles.initial_velocity_min = 3.0
+	particles.initial_velocity_max = 7.0
+	particles.gravity = Vector3(0.0, -9.8, 0.0)
+
+	var quad := QuadMesh.new()
+	quad.size = Vector2(0.08, 0.08)
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	if is_crit:
+		mat.albedo_color = Color(1.0, 0.85, 0.1)   # Gold crit sparks
+	elif hit_shield:
+		mat.albedo_color = Color(0.2, 0.8, 1.0)    # Cyan shield sparks
+	else:
+		mat.albedo_color = Color(1.0, 0.55, 0.2)   # Orange armor/wall sparks
+	quad.material = mat
+	particles.mesh = quad
+
+	get_tree().current_scene.add_child(particles)
+	particles.global_position = pos
+	particles.emitting = true
+
+	await get_tree().create_timer(0.35).timeout
+	if is_instance_valid(particles):
+		particles.queue_free()
+
+func _get_element_color(dmg_type: HealthComponent.DamageType) -> Color:
+	match dmg_type:
+		HealthComponent.DamageType.LIGHTNING: return Color(0.35, 0.8, 1.0)
+		HealthComponent.DamageType.FIRE: return Color(1.0, 0.4, 0.1)
+		HealthComponent.DamageType.ICE: return Color(0.6, 0.95, 1.0)
+		HealthComponent.DamageType.ACID: return Color(0.4, 1.0, 0.25)
+	return Color(1.0, 0.92, 0.65)
+
+func start_reload() -> void:
+	var weapon := get_active_weapon()
+	if weapon == null or _is_reloading:
+		return
+	if _mag_ammo[active_slot] >= weapon.magazine_size or _reserve_ammo[active_slot] <= 0:
+		return
+
+	_is_reloading = true
+	_reload_timer = weapon.reload_time
+	reload_started.emit(weapon.reload_time)
+	print("Reloading %s..." % weapon.weapon_name)
+
+func _finish_reload() -> void:
+	var weapon := get_active_weapon()
+	_is_reloading = false
+	if weapon == null:
+		return
+
+	var needed: int = weapon.magazine_size - _mag_ammo[active_slot]
+	var loaded: int = min(needed, _reserve_ammo[active_slot])
+	_mag_ammo[active_slot] += loaded
+	_reserve_ammo[active_slot] -= loaded
+	_emit_ammo()
+
+func _is_firing() -> bool:
+	if InputMap.has_action(&"fire") and not InputMap.action_get_events(&"fire").is_empty():
+		return Input.is_action_pressed(&"fire")
+	return Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
+
+func _just_pressed(action: StringName, fallback_key: Key, is_reload: bool) -> bool:
+	var down_now: bool = Input.is_physical_key_pressed(fallback_key)
+	var was_down: bool = _prev_reload_down if is_reload else _prev_tab_down
+	if is_reload:
+		_prev_reload_down = down_now
+	else:
+		_prev_tab_down = down_now
+
+	if InputMap.has_action(action) and not InputMap.action_get_events(action).is_empty():
+		return Input.is_action_just_pressed(action)
+	return down_now and not was_down
+
+func _emit_ammo() -> void:
+	ammo_changed.emit(_mag_ammo[active_slot], _reserve_ammo[active_slot])

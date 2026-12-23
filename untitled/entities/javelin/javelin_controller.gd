@@ -29,6 +29,8 @@ enum MoveState { GROUND, FLIGHT, HOVER }
 @onready var camera_pivot: Node3D = $CameraPivot
 @onready var camera: Camera3D = $CameraPivot/SpringArm3D/Camera3D
 @onready var health: HealthComponent = get_node_or_null("HealthComponent")
+@onready var weapons: WeaponManager = get_node_or_null("WeaponManager")
+
 
 var state: MoveState = MoveState.GROUND
 var heat: float = 0.0
@@ -62,7 +64,11 @@ func apply_class_data(data: JavelinClassData) -> void:
 	else:
 		push_warning("Javelin: HealthComponent child node not found.")
 
+	if weapons != null:
+		weapons.validate_for_archetype(data.archetype)
+
 	print("Equipped Javelin class: %s" % data.class_name_str)
+
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
