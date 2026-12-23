@@ -1,0 +1,44 @@
+[gd_scene format=3 uid="uid://cotlh4lm3mudv"]
+
+[ext_resource type="Script" uid="uid://b867mxf07xkyq" path="res://systems/combat/health_component.gd" id="1_c3kr8"]
+[ext_resource type="Script" uid="uid://db3uj10rff5px" path="res://entities/enemies/dev/target_dummy.gd" id="1_oyi6j"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_gvdph"]
+radius = 0.45
+height = 1.6
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_c3kr8"]
+radius = 0.45
+height = 1.6
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_hhybg"]
+radius = 0.28
+
+[sub_resource type="SphereMesh" id="SphereMesh_vvkay"]
+radius = 0.28
+
+[node name="TestDummy" type="StaticBody3D" unique_id=791673923]
+script = ExtResource("1_oyi6j")
+
+[node name="BodyCollision" type="CollisionShape3D" parent="." unique_id=1633449076]
+shape = SubResource("CapsuleShape3D_gvdph")
+
+[node name="BodyMesh" type="MeshInstance3D" parent="." unique_id=1770170152]
+mesh = SubResource("CapsuleMesh_c3kr8")
+
+[node name="HeadWeakPoint" type="StaticBody3D" parent="." unique_id=1523881287 groups=["weak_point"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0)
+
+[node name="HeadCollison" type="CollisionShape3D" parent="HeadWeakPoint" unique_id=732541300]
+shape = SubResource("SphereShape3D_hhybg")
+
+[node name="HeadMesh" type="MeshInstance3D" parent="HeadWeakPoint" unique_id=728815493]
+mesh = SubResource("SphereMesh_vvkay")
+
+[node name="HealthComponent" type="Node" parent="." unique_id=691323046]
+script = ExtResource("1_c3kr8")
+metadata/_custom_type_script = "uid://b867mxf07xkyq"
+
+[node name="StatusLabel" type="Label3D" parent="." unique_id=361959411]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.3185248, 0)
+billboard = 1

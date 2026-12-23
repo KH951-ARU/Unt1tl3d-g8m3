@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" uid="uid://dfi6d782hxhl0" path="res://entities/javelin/javelin.tscn" id="1_s4vm7"]
 [ext_resource type="Texture2D" uid="uid://daehq2op7g5kr" path="res://assets/textures/prototype_512x512_blue1.png" id="2_qkupp"]
 [ext_resource type="PackedScene" uid="uid://d14f1kxde4f6" path="res://systems/Cooling-Zone/Cooling_Zone.tscn" id="3_qkupp"]
+[ext_resource type="PackedScene" uid="uid://cotlh4lm3mudv" path="res://entities/enemies/dev/Test dummy.tscn" id="5_32668"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_todv0"]
 albedo_texture = ExtResource("2_qkupp")
@@ -36,25 +37,17 @@ shape = SubResource("BoxShape3D_s4vm7")
 [node name="CoolingZone" parent="Floor" unique_id=587251658 instance=ExtResource("3_qkupp")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.58588696, 1.6190524, -10.846573)
 
+[node name="CollisionShape3D" parent="Floor/CoolingZone" index="0" unique_id=1991452865]
+transform = Transform3D(1, 0, 0, 0, 4.056887, 0, 0, 0, 1, 0, 6.7468762, 0)
+
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=741630217]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7153413, 0)
 light_energy = 7.37
 
 [node name="CharacterBody3D" parent="." unique_id=1502086871 instance=ExtResource("1_s4vm7")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1638396, 0)
-flight_allowed = true
-walk_speed = 8.0
-jump_velocity = 9.0
-gravity = 22.0
-flight_speed = 24.0
-hover_speed = 9.0
-vertical_thrust = 8.0
-acceleration = 10.0
-max_heat = 100.0
-flight_heat_per_sec = 14.0
-hover_heat_per_sec = 9.0
-cool_per_sec = 28.0
-overheat_resume_threshold = 25.0
-mouse_sensitivity = 0.0025
+
+[node name="TestDummy" parent="." unique_id=791673923 instance=ExtResource("5_32668")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.284164, 1.1835496, -22.859154)
 
 [editable path="Floor/CoolingZone"]
