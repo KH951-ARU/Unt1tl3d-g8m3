@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="JavelinClassData" format=3 uid="uid://bdx35uhqcakm6"]
 
-[ext_resource type="Script" uid="uid://dhuy8p8qr47jh" path="res://systems/loadout/Javelin_class_data.gd" id="1_w68bl"]
+[ext_resource type="Script" uid="uid://dhuy8p8qr47jh" path="res://systems/loadout/class data/Javelin_class_data.gd" id="1_w68bl"]
 
 [resource]
 script = ExtResource("1_w68bl")
