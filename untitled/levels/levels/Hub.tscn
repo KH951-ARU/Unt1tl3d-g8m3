@@ -1,0 +1,44 @@
+[gd_scene format=3 uid="uid://c6he4iur3k30o"]
+
+[sub_resource type="Environment" id="Environment_s8ejl"]
+
+[node name="HUB" type="Node3D" unique_id=1316858349]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1744992277]
+environment = SubResource("Environment_s8ejl")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=394130794]
+
+[node name="Geometry" type="Node3D" parent="." unique_id=971036216]
+
+[node name="CourtyardFloor" type="CSGBox3D" parent="Geometry" unique_id=931523200]
+use_collision = true
+size = Vector3(36, 1, 36)
+
+[node name="WallNorth" type="CSGBox3D" parent="Geometry" unique_id=1689627690]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.4970493, -17.455198)
+use_collision = true
+size = Vector3(36, 6, 1)
+
+[node name="WallSouth" type="CSGBox3D" parent="Geometry" unique_id=242841292]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.4970493, 18.537455)
+use_collision = true
+size = Vector3(36, 6, 1)
+
+[node name="WallEast" type="CSGBox3D" parent="Geometry" unique_id=791250177]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.569166, 3.4252925, 0)
+use_collision = true
+size = Vector3(1, 6, 36)
+
+[node name="WallWest" type="CSGBox3D" parent="Geometry" unique_id=1737154141]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.53981, 3.4252925, 0)
+use_collision = true
+size = Vector3(1, 6, 36)
+
+[node name="JavelinPlatforms" type="CSGCylinder3D" parent="Geometry" unique_id=1644598802]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65149784, 0)
+use_collision = true
+radius = 3.0
+height = 0.3
+
+[node name="Stations" type="Node3D" parent="." unique_id=1374407534]
