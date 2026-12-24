@@ -2,19 +2,26 @@
 
 [ext_resource type="Script" uid="uid://b867mxf07xkyq" path="res://systems/combat/health_component.gd" id="1_c3kr8"]
 [ext_resource type="Script" uid="uid://db3uj10rff5px" path="res://entities/enemies/dev/target_dummy.gd" id="1_oyi6j"]
+[ext_resource type="Material" uid="uid://bmko2twdlrspm" path="res://assets/shaders/javelin_dummy.tres" id="2_hhybg"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_gvdph"]
 radius = 0.45
 height = 1.6
 
 [sub_resource type="CapsuleMesh" id="CapsuleMesh_c3kr8"]
+material = ExtResource("2_hhybg")
 radius = 0.45
 height = 1.6
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_hhybg"]
 radius = 0.28
 
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_xrcyl"]
+emission_enabled = true
+emission = Color(2.0214916e-06, 0.82604605, 0.7608937, 1)
+
 [sub_resource type="SphereMesh" id="SphereMesh_vvkay"]
+material = SubResource("StandardMaterial3D_xrcyl")
 radius = 0.28
 
 [node name="TestDummy" type="StaticBody3D" unique_id=791673923]

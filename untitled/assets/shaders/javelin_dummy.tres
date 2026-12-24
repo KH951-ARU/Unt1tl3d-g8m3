@@ -1,0 +1,21 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://bmko2twdlrspm"]
+
+[ext_resource type="Shader" uid="uid://d4it5cblqb5dn" path="res://assets/shaders/ink_outline.gdshader" id="1_ywr03"]
+[ext_resource type="Shader" uid="uid://cwcljyfmahxej" path="res://assets/shaders/armored_cel.gdshader" id="2_xrcyl"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_b6c2h"]
+render_priority = 0
+shader = ExtResource("1_ywr03")
+shader_parameter/outline_color = Color(0.05, 0.05, 0.07, 1)
+shader_parameter/outline_thickness = 0.014
+
+[resource]
+render_priority = 0
+next_pass = SubResource("ShaderMaterial_b6c2h")
+shader = ExtResource("2_xrcyl")
+shader_parameter/base_color = Color(0.76737565, 0.38109186, 0.38109186, 1)
+shader_parameter/shadow_color = Color(0.22, 0.03, 0.05, 1)
+shader_parameter/rim_color = Color(0.35, 0.85, 1, 1)
+shader_parameter/metallic_shine = 0.75
+shader_parameter/rim_power = 3.5
+shader_parameter/rim_strength = 0.65
