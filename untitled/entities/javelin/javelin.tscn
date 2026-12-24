@@ -3,13 +3,21 @@
 [ext_resource type="Script" uid="uid://cfx02slscxrmh" path="res://entities/javelin/javelin_controller.gd" id="1_d870s"]
 [ext_resource type="Script" uid="uid://bnhdmg48jdtal" path="res://systems/combat/weapon_manager.gd" id="2_4pd8j"]
 [ext_resource type="Script" uid="uid://b867mxf07xkyq" path="res://systems/combat/health_component.gd" id="2_bu2wq"]
+[ext_resource type="Resource" uid="uid://bdqkidnaax7kd" path="res://systems/loadout/weapons/Defender_ar.tres" id="4_lhc0j"]
+[ext_resource type="Resource" uid="uid://26cy3fiur55e" path="res://systems/loadout/weapons/constrictor_shotgun.tres" id="5_r552m"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_ryciu"]
 radius = 0.45
 
 [sub_resource type="CapsuleMesh" id="CapsuleMesh_1n2e5"]
 
-[node name="Player" type="CharacterBody3D" unique_id=1502086871]
+[sub_resource type="BoxMesh" id="BoxMesh_0ov6u"]
+size = Vector3(1, 0.51379395, 2.456543)
+
+[sub_resource type="SphereMesh" id="SphereMesh_olpnn"]
+radius = 0.08
+
+[node name="Player" type="CharacterBody3D" unique_id=1502086871 groups=["player"]]
 script = ExtResource("1_d870s")
 flight_allowed = null
 walk_speed = null
@@ -26,13 +34,6 @@ cool_per_sec = null
 overheat_resume_threshold = null
 mouse_sensitivity = null
 
-[node name="WeaponManager" type="Node" parent="." unique_id=672200203 node_paths=PackedStringArray("camera")]
-script = ExtResource("2_4pd8j")
-camera = NodePath("../CameraPivot/SpringArm3D/Camera3D")
-
-[node name="HealthComponent" type="Node" parent="." unique_id=2067493776]
-script = ExtResource("2_bu2wq")
-
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=659467825]
 shape = SubResource("CapsuleShape3D_ryciu")
 
@@ -42,10 +43,43 @@ mesh = SubResource("CapsuleMesh_1n2e5")
 [node name="CameraPivot" type="Node3D" parent="." unique_id=538666597]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
 
+[node name="Weaponholder" type="Node3D" parent="CameraPivot" unique_id=306426911]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.42, -0.25, -0.35)
+
+[node name="RifleMesh" type="MeshInstance3D" parent="CameraPivot/Weaponholder" unique_id=231866196]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 0, -0.12155151, -0.36413577)
+mesh = SubResource("BoxMesh_0ov6u")
+
+[node name="MuzzlePoint" type="Marker3D" parent="CameraPivot/Weaponholder" unique_id=485469680]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.010371357, -0.120119214, -1.0099317)
+
+[node name="MuzzleLight" type="OmniLight3D" parent="CameraPivot/Weaponholder/MuzzlePoint" unique_id=768742306]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4484861, -1.5771658, 0)
+visible = false
+light_energy = 3.0
+omni_range = 4.5
+
+[node name="MuzzleFlash" type="MeshInstance3D" parent="CameraPivot/Weaponholder/MuzzlePoint" unique_id=1418180932]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.44195533, -1.5810273, -0.33541524)
+visible = false
+mesh = SubResource("SphereMesh_olpnn")
+
 [node name="SpringArm3D" type="SpringArm3D" parent="CameraPivot" unique_id=2048932877]
 spring_length = 4.5
 
 [node name="Camera3D" type="Camera3D" parent="CameraPivot/SpringArm3D" unique_id=2139313248]
 
-[node name="MuzzlePoint" type="Marker3D" parent="." unique_id=485469680]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 1.45, -0.8)
+[node name="HealthComponent" type="Node" parent="." unique_id=2067493776]
+script = ExtResource("2_bu2wq")
+
+[node name="WeaponManager" type="Node" parent="." unique_id=672200203 node_paths=PackedStringArray("camera", "muzzle_point", "camera_pivot", "weapon_holder", "muzzle_light", "muzzle_flash")]
+script = ExtResource("2_4pd8j")
+primary_weapon = ExtResource("4_lhc0j")
+secondary_weapon = ExtResource("5_r552m")
+camera = NodePath("../CameraPivot/SpringArm3D/Camera3D")
+muzzle_point = NodePath("../CameraPivot/Weaponholder/MuzzlePoint")
+camera_pivot = NodePath("../CameraPivot")
+weapon_holder = NodePath("../CameraPivot/Weaponholder")
+muzzle_light = NodePath("../CameraPivot/Weaponholder/MuzzlePoint/MuzzleLight")
+muzzle_flash = NodePath("../CameraPivot/Weaponholder/MuzzlePoint/MuzzleFlash")
+

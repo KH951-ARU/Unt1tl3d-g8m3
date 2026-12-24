@@ -10,7 +10,22 @@ signal hit_confirmed(target: Node, damage: float, is_crit: bool)
 @export var secondary_weapon: WeaponData
 @export var camera: Camera3D
 @export var muzzle_point: Node3D
+@export var camera_pivot: Node3D
+@export var weapon_holder: Node3D
+@export var muzzle_light: OmniLight3D
+@export var muzzle_flash: MeshInstance3D
 
+@export_group("Recoil & Muzzle Flash")
+@export var vertical_recoil_deg: float = 1.15
+@export var horizontal_recoil_deg: float = 0.45
+@export var weapon_kickback: float = 0.08
+@export var recoil_recovery_speed: float = 12.0
+@export var muzzle_flash_duration: float = 0.045
+
+var _recoil_offset: Vector2 = Vector2.ZERO
+var _kickback_offset: float = 0.0
+var _weapon_base_pos: Vector3 = Vector3.ZERO
+var _flash_timer: float = 0.0
 
 var _slots: Array[WeaponData] = [null, null]
 var _mag_ammo: Array[int] = [0, 0]
@@ -28,6 +43,13 @@ func _ready() -> void:
 	equip_weapon(0, primary_weapon)
 	equip_weapon(1, secondary_weapon)
 	switch_slot(0)
+
+	if weapon_holder != null:
+		_weapon_base_pos = weapon_holder.position
+	if muzzle_light != null:
+		muzzle_light.visible = false
+	if muzzle_flash != null:
+		muzzle_flash.visible = false
 
 func equip_weapon(slot: int, data: WeaponData, archetype: int = -1) -> bool:
 	if slot < 0 or slot > 1:
@@ -68,6 +90,7 @@ func get_active_weapon() -> WeaponData:
 	return _slots[active_slot]
 
 func _process(delta: float) -> void:
+	_update_recoil_and_flash(delta)
 	var weapon := get_active_weapon()
 	if weapon == null:
 		return
@@ -109,6 +132,7 @@ func _fire_shot(weapon: WeaponData) -> void:
 	_mag_ammo[active_slot] -= 1
 	_fire_cooldown = 1.0 / max(weapon.fire_rate, 0.1)
 	_emit_ammo()
+	_trigger_recoil_and_flash(weapon)
 
 	for i in weapon.pellets_per_shot:
 		_perform_raycast(weapon)
@@ -260,3 +284,53 @@ func _just_pressed(action: StringName, fallback_key: Key, is_reload: bool) -> bo
 
 func _emit_ammo() -> void:
 	ammo_changed.emit(_mag_ammo[active_slot], _reserve_ammo[active_slot])
+
+func _trigger_recoil_and_flash(weapon: WeaponData) -> void:
+	# Scale recoil up slightly for high-impact weapons like shotguns or snipers
+	var scale_mult: float = 1.8 if weapon.pellets_per_shot > 1 else 1.0
+	var kick_x: float = deg_to_rad(vertical_recoil_deg * scale_mult)
+	var kick_y: float = deg_to_rad(randf_range(-horizontal_recoil_deg, horizontal_recoil_deg) * scale_mult)
+
+	_recoil_offset += Vector2(kick_x, kick_y)
+	_kickback_offset = min(_kickback_offset + weapon_kickback * scale_mult, 0.22)
+
+	if camera_pivot != null:
+		camera_pivot.rotate_x(kick_x)
+		camera_pivot.rotation.x = clamp(camera_pivot.rotation.x, deg_to_rad(-70.0), deg_to_rad(70.0))
+	if get_parent() is Node3D:
+		get_parent().rotate_y(kick_y)
+
+	var flash_color := _get_element_color(weapon.damage_type)
+	if muzzle_light != null:
+		muzzle_light.light_color = flash_color
+		muzzle_light.visible = true
+	if muzzle_flash != null:
+		muzzle_flash.rotation.z = randf_range(0.0, TAU)
+		muzzle_flash.visible = true
+	_flash_timer = muzzle_flash_duration
+
+func _update_recoil_and_flash(delta: float) -> void:
+	if _flash_timer > 0.0:
+		_flash_timer -= delta
+		if _flash_timer <= 0.0:
+			if muzzle_light != null:
+				muzzle_light.visible = false
+			if muzzle_flash != null:
+				muzzle_flash.visible = false
+
+	# Smoothly recover camera pitch/yaw from recoil
+	if _recoil_offset.length_squared() > 0.000001:
+		var recover_step: Vector2 = _recoil_offset.lerp(Vector2.ZERO, recoil_recovery_speed * delta)
+		var diff: Vector2 = _recoil_offset - recover_step
+		_recoil_offset = recover_step
+
+		if camera_pivot != null:
+			camera_pivot.rotate_x(-diff.x)
+			camera_pivot.rotation.x = clamp(camera_pivot.rotation.x, deg_to_rad(-70.0), deg_to_rad(70.0))
+		if get_parent() is Node3D:
+			get_parent().rotate_y(-diff.y)
+
+	# Smoothly return the rifle mesh forward after kicking back
+	if weapon_holder != null:
+		_kickback_offset = move_toward(_kickback_offset, 0.0, recoil_recovery_speed * 0.04 * delta)
+		weapon_holder.position = _weapon_base_pos + Vector3(0.0, _kickback_offset * 0.15, _kickback_offset)
