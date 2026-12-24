@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://cfx02slscxrmh" path="res://entities/javelin/javelin_controller.gd" id="1_d870s"]
 [ext_resource type="Script" uid="uid://bnhdmg48jdtal" path="res://systems/combat/weapon_manager.gd" id="2_4pd8j"]
 [ext_resource type="Script" uid="uid://b867mxf07xkyq" path="res://systems/combat/health_component.gd" id="2_bu2wq"]
+[ext_resource type="PackedScene" uid="uid://c187qyqctsaj1" path="res://ui/hud/CombatHUD.tscn" id="4_0ov6u"]
 [ext_resource type="Resource" uid="uid://bdqkidnaax7kd" path="res://systems/loadout/weapons/Defender_ar.tres" id="4_lhc0j"]
 [ext_resource type="Resource" uid="uid://26cy3fiur55e" path="res://systems/loadout/weapons/constrictor_shotgun.tres" id="5_r552m"]
 
@@ -83,3 +84,4 @@ weapon_holder = NodePath("../CameraPivot/Weaponholder")
 muzzle_light = NodePath("../CameraPivot/Weaponholder/MuzzlePoint/MuzzleLight")
 muzzle_flash = NodePath("../CameraPivot/Weaponholder/MuzzlePoint/MuzzleFlash")
 
+[node name="CombatHUD" parent="." unique_id=16523352 instance=ExtResource("4_0ov6u")]

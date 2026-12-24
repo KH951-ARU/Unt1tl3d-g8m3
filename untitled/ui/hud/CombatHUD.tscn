@@ -1,11 +1,128 @@
 [gd_scene format=3 uid="uid://c187qyqctsaj1"]
 
-[node name="CombatHUD" type="CanvasLayer" unique_id=16523352]
+[ext_resource type="StyleBox" uid="uid://cyubgbc4747s3" path="res://assets/stylebox/shieldbar.tres" id="1_6r2hn"]
+[ext_resource type="Script" uid="uid://d0eviuwp35n1g" path="res://ui/hud/combat_hud.gd" id="1_ecnuv"]
+[ext_resource type="StyleBox" uid="uid://dvec6yxegowpi" path="res://assets/stylebox/armorbar.tres" id="2_smg5i"]
+[ext_resource type="StyleBox" uid="uid://c0r4peexs4wxp" path="res://assets/stylebox/heatbar.tres" id="3_d4qwl"]
 
-[node name="Control" type="Control" parent="." unique_id=1140778715]
+[node name="CombatHUD" type="CanvasLayer" unique_id=16523352]
+script = ExtResource("1_ecnuv")
+
+[node name="Root" type="Control" parent="." unique_id=1140778715]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
+
+[node name="Crosshair" type="ColorRect" parent="Root" unique_id=1800943212]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -20.0
+offset_right = 20.0
+offset_bottom = 20.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="HitMarker" type="Label" parent="Root" unique_id=809257390]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -11.5
+offset_right = 20.0
+offset_bottom = 11.5
+grow_horizontal = 2
+grow_vertical = 2
+offset_transform_enabled = true
+offset_transform_position = Vector2(0, -22)
+text = "   
+X"
+
+[node name="TopLeftVitals" type="VBoxContainer" parent="Root" unique_id=2017850808]
+layout_mode = 1
+offset_right = 40.0
+offset_bottom = 40.0
+offset_transform_enabled = true
+offset_transform_position = Vector2(24, 24)
+theme_override_constants/separation = 6
+
+[node name="ClassLabel" type="Label" parent="Root/TopLeftVitals" unique_id=1236243961]
+layout_mode = 2
+text = "JAVELIN: RANGER"
+
+[node name="ShieldBar" type="ProgressBar" parent="Root/TopLeftVitals" unique_id=559746028]
+custom_minimum_size = Vector2(260, 16)
+layout_mode = 2
+theme_override_styles/background = ExtResource("1_6r2hn")
+value = 100.0
+show_percentage = false
+
+[node name="ArmorBar" type="ProgressBar" parent="Root/TopLeftVitals" unique_id=893736056]
+custom_minimum_size = Vector2(260, 16)
+layout_mode = 2
+theme_override_styles/background = ExtResource("2_smg5i")
+show_percentage = false
+
+[node name="BottomCenterFlight" type="VBoxContainer" parent="Root" unique_id=936811916]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -20.0
+offset_top = -40.0
+offset_right = 20.0
+grow_horizontal = 2
+grow_vertical = 0
+offset_transform_enabled = true
+offset_transform_position = Vector2(0, -70)
+alignment = 1
+
+[node name="StateLabel" type="Label" parent="Root/BottomCenterFlight" unique_id=1927357914]
+layout_mode = 2
+text = "GROUND"
+horizontal_alignment = 1
+
+[node name="HeatBar" type="ProgressBar" parent="Root/BottomCenterFlight" unique_id=877021298]
+custom_minimum_size = Vector2(240, 14)
+layout_mode = 2
+theme_override_styles/background = ExtResource("3_d4qwl")
+show_percentage = false
+
+[node name="BottomRightWeapon" type="VBoxContainer" parent="Root" unique_id=484279615]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -200.0
+offset_top = -49.0
+offset_bottom = 1.0
+grow_horizontal = 0
+grow_vertical = 0
+offset_transform_enabled = true
+offset_transform_position = Vector2(-180, -90)
+alignment = 2
+
+[node name="WeaponNameLabel" type="Label" parent="Root/BottomRightWeapon" unique_id=627621481]
+layout_mode = 2
+text = "DEFENDER ASSAULT RIFLE"
+
+[node name="AmmoLabel" type="Label" parent="Root/BottomRightWeapon" unique_id=376389486]
+layout_mode = 2
+text = "32 / 256"
