@@ -23,20 +23,6 @@ radius = 0.08
 
 [node name="Player" type="CharacterBody3D" unique_id=1502086871 groups=["player"]]
 script = ExtResource("1_d870s")
-flight_allowed = null
-walk_speed = null
-jump_velocity = null
-gravity = null
-flight_speed = null
-hover_speed = null
-vertical_thrust = null
-acceleration = null
-max_heat = null
-flight_heat_per_sec = null
-hover_heat_per_sec = null
-cool_per_sec = null
-overheat_resume_threshold = null
-mouse_sensitivity = null
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=659467825]
 shape = SubResource("CapsuleShape3D_ryciu")

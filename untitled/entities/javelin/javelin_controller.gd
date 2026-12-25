@@ -81,6 +81,13 @@ func _unhandled_input(event: InputEvent) -> void:
 
 	if event.is_action_pressed("ui_cancel"):
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	
+	if event.is_action_pressed("toggle_flight") and flight_allowed and not overheated:
+		state = MoveState.GROUND if state == MoveState.FLIGHT else MoveState.FLIGHT
+
+	if event.is_action_pressed("toggle_hover") and flight_allowed and not overheated:
+		state = MoveState.GROUND if state == MoveState.HOVER else MoveState.HOVER
+
 
 func _physics_process(delta: float) -> void:
 	if _takeoff_grace > 0.0:
