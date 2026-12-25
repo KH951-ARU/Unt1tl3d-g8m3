@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://bu4dbeyf3wua7" path="res://levels/levels/hub.gd" id="1_a0fbh"]
 [ext_resource type="PackedScene" uid="uid://dfi6d782hxhl0" path="res://entities/javelin/javelin.tscn" id="2_vp734"]
+[ext_resource type="Script" uid="uid://2u7uwp6883bi" path="res://systems/network/squad_spawner.gd" id="3_xtka6"]
 
 [sub_resource type="Environment" id="Environment_s8ejl"]
 
@@ -81,6 +82,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 10)
 
 [node name="Players" type="Node3D" parent="." unique_id=1140866078]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 10)
+script = ExtResource("3_xtka6")
 
 [node name="HubUI" type="CanvasLayer" parent="." unique_id=372495228]
 
@@ -100,3 +102,4 @@ grow_vertical = 0
 [node name="MultiplayerSpawner" type="MultiplayerSpawner" parent="." unique_id=572899735]
 _spawnable_scenes = PackedStringArray("uid://dfi6d782hxhl0")
 spawn_path = NodePath("../Players")
+spawn_limit = 4

@@ -3,6 +3,7 @@
 [ext_resource type="Material" uid="uid://brpkt1qhdtpi2" path="res://assets/materials/mat_prototype_blue.tres" id="1_4cv1s"]
 [ext_resource type="Texture2D" uid="uid://daehq2op7g5kr" path="res://assets/textures/prototype_512x512_blue1.png" id="2_qkupp"]
 [ext_resource type="PackedScene" uid="uid://d14f1kxde4f6" path="res://systems/Cooling-Zone/Cooling_Zone.tscn" id="3_qkupp"]
+[ext_resource type="Script" uid="uid://2u7uwp6883bi" path="res://systems/network/squad_spawner.gd" id="5_1oeas"]
 [ext_resource type="PackedScene" uid="uid://cotlh4lm3mudv" path="res://entities/enemies/dev/Test dummy.tscn" id="5_32668"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_todv0"]
@@ -45,5 +46,12 @@ light_energy = 7.37
 
 [node name="TestDummy" parent="." unique_id=791673923 instance=ExtResource("5_32668")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.284164, 1.1835496, -22.859154)
+
+[node name="MultiplayerSpawner" type="MultiplayerSpawner" parent="." unique_id=1038280075]
+_spawnable_scenes = PackedStringArray("uid://dfi6d782hxhl0")
+spawn_path = NodePath("../Players")
+
+[node name="Players" type="Node3D" parent="." unique_id=1660946472]
+script = ExtResource("5_1oeas")
 
 [editable path="Floor/CoolingZone"]
