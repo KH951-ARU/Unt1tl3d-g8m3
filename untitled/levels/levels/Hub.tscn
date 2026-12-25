@@ -1,8 +1,21 @@
 [gd_scene format=3 uid="uid://c6he4iur3k30o"]
 
+[ext_resource type="Script" uid="uid://bu4dbeyf3wua7" path="res://levels/levels/hub.gd" id="1_a0fbh"]
+[ext_resource type="PackedScene" uid="uid://dfi6d782hxhl0" path="res://entities/javelin/javelin.tscn" id="2_vp734"]
+
 [sub_resource type="Environment" id="Environment_s8ejl"]
 
+[sub_resource type="BoxShape3D" id="BoxShape3D_s8ejl"]
+size = Vector3(4, 2.5, 4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_a0fbh"]
+size = Vector3(4, 2.5, 4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_vp734"]
+
 [node name="HUB" type="Node3D" unique_id=1316858349]
+script = ExtResource("1_a0fbh")
+player_scene = ExtResource("2_vp734")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1744992277]
 environment = SubResource("Environment_s8ejl")
@@ -42,3 +55,40 @@ radius = 3.0
 height = 0.3
 
 [node name="Stations" type="Node3D" parent="." unique_id=1374407534]
+
+[node name="ForgeZone" type="Area3D" parent="Stations" unique_id=565889462]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 1, -6)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Stations/ForgeZone" unique_id=1761986583]
+shape = SubResource("BoxShape3D_s8ejl")
+
+[node name="ContractBoardZone" type="Area3D" parent="Stations" unique_id=536033949]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 1, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Stations/ContractBoardZone" unique_id=1783264080]
+shape = SubResource("BoxShape3D_a0fbh")
+
+[node name="LaunchBayZone" type="Area3D" parent="Stations" unique_id=682426695]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -13)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Stations/LaunchBayZone" unique_id=276967516]
+transform = Transform3D(5, 0, 0, 0, 3, 0, 0, 0, 4, 0, 0, 0)
+shape = SubResource("BoxShape3D_vp734")
+
+[node name="SpawnPoint" type="Marker3D" parent="." unique_id=1512287361]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 10)
+
+[node name="HubUI" type="CanvasLayer" parent="." unique_id=372495228]
+
+[node name="PromptLabel" type="Label" parent="HubUI" unique_id=1418180146]
+visible = false
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -20.0
+offset_top = -23.0
+offset_right = 20.0
+grow_horizontal = 2
+grow_vertical = 0
