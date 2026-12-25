@@ -90,6 +90,7 @@ func get_active_weapon() -> WeaponData:
 	return _slots[active_slot]
 
 func _process(delta: float) -> void:
+	if not is_multiplayer_authority(): return
 	_update_recoil_and_flash(delta)
 	var weapon := get_active_weapon()
 	if weapon == null:
@@ -173,7 +174,7 @@ func _perform_raycast(weapon: WeaponData) -> void:
 	var hit_shield := false
 	if health_comp != null:
 		hit_shield = health_comp.current_shield > 0.0
-		health_comp.take_damage(dmg, weapon.damage_type)
+		health_comp.request_damage.rpc_id(1, dmg, weapon.damage_type)
 		hit_confirmed.emit(target_root, dmg, is_crit)
 		print("Hit %s for %.1f%s" % [target_root.name, dmg, " (CRIT)" if is_crit else ""])
 

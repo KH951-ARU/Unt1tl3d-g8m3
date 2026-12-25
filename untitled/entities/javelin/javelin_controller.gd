@@ -32,10 +32,10 @@ enum MoveState { GROUND, FLIGHT, HOVER }
 @onready var weapons: WeaponManager = get_node_or_null("WeaponManager")
 
 
-var state: MoveState = MoveState.GROUND
-var heat: float = 0.0
-var overheated: bool = false
-var in_cooling_water: bool = false
+@export var state: MoveState = MoveState.GROUND
+@export var heat: float = 0.0
+@export var overheated: bool = false
+@export var in_cooling_water: bool = false
 
 var _prev_fallback_down: Dictionary = {}
 var _takeoff_grace: float = 0.0
@@ -43,7 +43,20 @@ var _jumps_used: int = 0
 var _max_jumps: int = 1
 var _hover_heat_mult: float = 1.0
 
+func _enter_tree() -> void:
+	set_multiplayer_authority(name.to_int() if name.is_valid_int() else 1)
+
 func _ready() -> void:
+	if not is_multiplayer_authority():
+		camera.current = false
+		var hud := get_node_or_null("CombatHUD")
+		if hud != null:
+			hud.visible = false
+		set_physics_process(false)
+		set_process_unhandled_input(false)
+		return
+	camera.current = true
+	
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	if class_data != null:
 		apply_class_data(class_data)

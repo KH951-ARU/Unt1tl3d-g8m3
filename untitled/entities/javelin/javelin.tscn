@@ -3,10 +3,25 @@
 [ext_resource type="Script" uid="uid://cfx02slscxrmh" path="res://entities/javelin/javelin_controller.gd" id="1_d870s"]
 [ext_resource type="Script" uid="uid://bnhdmg48jdtal" path="res://systems/combat/weapon_manager.gd" id="2_4pd8j"]
 [ext_resource type="Script" uid="uid://b867mxf07xkyq" path="res://systems/combat/health_component.gd" id="2_bu2wq"]
+[ext_resource type="Resource" uid="uid://bdx35uhqcakm6" path="res://systems/loadout/class data/ranger.tres" id="2_olpnn"]
 [ext_resource type="Material" uid="uid://hqkunn1x3i4o" path="res://assets/shaders/javelin_crimson.tres" id="2_r552m"]
 [ext_resource type="PackedScene" uid="uid://c187qyqctsaj1" path="res://ui/hud/CombatHUD.tscn" id="4_0ov6u"]
 [ext_resource type="Resource" uid="uid://bdqkidnaax7kd" path="res://systems/loadout/weapons/Defender_ar.tres" id="4_lhc0j"]
 [ext_resource type="Resource" uid="uid://26cy3fiur55e" path="res://systems/loadout/weapons/constrictor_shotgun.tres" id="5_r552m"]
+
+[sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_olpnn"]
+properties/0/path = NodePath(".:position")
+properties/0/spawn = true
+properties/0/replication_mode = 1
+properties/1/path = NodePath(".:rotation")
+properties/1/spawn = true
+properties/1/replication_mode = 1
+properties/2/path = NodePath(".:overheated")
+properties/2/spawn = true
+properties/2/replication_mode = 1
+properties/3/path = NodePath(".:state")
+properties/3/spawn = true
+properties/3/replication_mode = 1
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_ryciu"]
 radius = 0.45
@@ -21,8 +36,12 @@ size = Vector3(1, 0.51379395, 2.456543)
 [sub_resource type="SphereMesh" id="SphereMesh_olpnn"]
 radius = 0.08
 
-[node name="Player" type="CharacterBody3D" unique_id=1502086871 groups=["player"]]
+[node name="Javelin" type="CharacterBody3D" unique_id=1502086871 groups=["player"]]
 script = ExtResource("1_d870s")
+class_data = ExtResource("2_olpnn")
+
+[node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="." unique_id=1084571664]
+replication_config = SubResource("SceneReplicationConfig_olpnn")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=659467825]
 shape = SubResource("CapsuleShape3D_ryciu")

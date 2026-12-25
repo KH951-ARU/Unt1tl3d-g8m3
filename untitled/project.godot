@@ -14,6 +14,10 @@ config/name="Untitled"
 config/features=PackedStringArray("4.8", "Forward Plus")
 config/icon="res://icon.svg"
 
+[autoload]
+
+NetworkManager="*uid://bjy5quhtkj8nh"
+
 [display]
 
 window/stretch/mode="canvas_items"

@@ -17,6 +17,13 @@ var shield_regen_delay: float = 3.5
 var _regen_timer: float = 0.0
 var _is_dead: bool = false
 
+@rpc("any_peer", "call_local", "reliable")
+func request_damage(amount: float, type: DamageType = DamageType.IMPACT) -> void:
+	# Only the host (Peer 1, or local player in offline mode) applies authoritative damage
+	if not multiplayer.is_server():
+		return
+	take_damage(amount, type)
+
 func initialize_from_class(data: JavelinClassData) -> void:
 	max_armor = data.max_armor
 	current_armor = max_armor

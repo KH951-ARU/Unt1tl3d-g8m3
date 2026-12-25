@@ -1,7 +1,6 @@
 [gd_scene format=3 uid="uid://7q20yj3dq506"]
 
 [ext_resource type="Material" uid="uid://brpkt1qhdtpi2" path="res://assets/materials/mat_prototype_blue.tres" id="1_4cv1s"]
-[ext_resource type="PackedScene" uid="uid://dfi6d782hxhl0" path="res://entities/javelin/javelin.tscn" id="1_s4vm7"]
 [ext_resource type="Texture2D" uid="uid://daehq2op7g5kr" path="res://assets/textures/prototype_512x512_blue1.png" id="2_qkupp"]
 [ext_resource type="PackedScene" uid="uid://d14f1kxde4f6" path="res://systems/Cooling-Zone/Cooling_Zone.tscn" id="3_qkupp"]
 [ext_resource type="PackedScene" uid="uid://cotlh4lm3mudv" path="res://entities/enemies/dev/Test dummy.tscn" id="5_32668"]
@@ -43,9 +42,6 @@ transform = Transform3D(1, 0, 0, 0, 4.056887, 0, 0, 0, 1, 0, 6.7468762, 0)
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=741630217]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7153413, 0)
 light_energy = 7.37
-
-[node name="CharacterBody3D" parent="." unique_id=1502086871 instance=ExtResource("1_s4vm7")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1638396, 0)
 
 [node name="TestDummy" parent="." unique_id=791673923 instance=ExtResource("5_32668")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.284164, 1.1835496, -22.859154)

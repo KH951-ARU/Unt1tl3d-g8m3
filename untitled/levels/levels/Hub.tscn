@@ -16,6 +16,7 @@ size = Vector3(4, 2.5, 4)
 [node name="HUB" type="Node3D" unique_id=1316858349]
 script = ExtResource("1_a0fbh")
 player_scene = ExtResource("2_vp734")
+expedition_scene_path = "uid://7q20yj3dq506"
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1744992277]
 environment = SubResource("Environment_s8ejl")
@@ -78,6 +79,9 @@ shape = SubResource("BoxShape3D_vp734")
 [node name="SpawnPoint" type="Marker3D" parent="." unique_id=1512287361]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 10)
 
+[node name="Players" type="Node3D" parent="." unique_id=1140866078]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 10)
+
 [node name="HubUI" type="CanvasLayer" parent="." unique_id=372495228]
 
 [node name="PromptLabel" type="Label" parent="HubUI" unique_id=1418180146]
@@ -92,3 +96,7 @@ offset_top = -23.0
 offset_right = 20.0
 grow_horizontal = 2
 grow_vertical = 0
+
+[node name="MultiplayerSpawner" type="MultiplayerSpawner" parent="." unique_id=572899735]
+_spawnable_scenes = PackedStringArray("uid://dfi6d782hxhl0")
+spawn_path = NodePath("../Players")
