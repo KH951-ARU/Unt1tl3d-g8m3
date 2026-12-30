@@ -1,6 +1,10 @@
 class_name LootEngram
 extends RigidBody3D
 
+const BEAM_SHADER: Shader = preload("res://assets/shaders/rarity_beam.gdshader")
+
+
+
 @export var weapon_data: WeaponData
 @export var pop_force: float = 6.0
 
@@ -27,10 +31,12 @@ func _process(delta: float) -> void:
 	beam_anchor.global_rotation = Vector3.ZERO
 	engram_mesh.rotate_y(1.8 * delta)
 
+
+
 func _setup_materials() -> void:
 	var color: Color = weapon_data.get_rarity_color()
 
-	# Glowing faceted crystal material
+	# 1. Glowing faceted crystal material
 	var crystal_mat := StandardMaterial3D.new()
 	crystal_mat.albedo_color = color
 	crystal_mat.roughness = 0.15
@@ -40,19 +46,19 @@ func _setup_materials() -> void:
 	crystal_mat.emission_energy_multiplier = 2.5
 	engram_mesh.material_override = crystal_mat
 
-	# Unshaded transparent light pillar
-	var beam_mat := StandardMaterial3D.new()
-	beam_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	beam_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	beam_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	beam_mat.albedo_color = Color(color.r, color.g, color.b, 0.35)
-	beam_mat.emission_enabled = true
-	beam_mat.emission = color
-	beam_mat.emission_energy_multiplier = 3.2
+	# 2. Smooth vertical-fade light pillar shader
+	var beam_mat := ShaderMaterial.new()
+	beam_mat.shader = BEAM_SHADER
+	beam_mat.set_shader_parameter("beam_color", Color(color.r, color.g, color.b, 0.85))
+	
+	# Boost beam intensity slightly for Masterwork and Legendary drops
+	var intensity := 4.5 if weapon_data.rarity >= WeaponData.Rarity.MASTERWORK else 3.0
+	beam_mat.set_shader_parameter("emission_strength", intensity)
 	rarity_beam.material_override = beam_mat
 
 	if floor_light:
 		floor_light.light_color = color
+
 
 func _on_pickup_area_body_entered(body: Node3D) -> void:
 	if body.has_method("equip_weapon"):

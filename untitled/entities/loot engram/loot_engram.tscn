@@ -14,17 +14,12 @@ rings = 2
 [sub_resource type="SphereShape3D" id="SphereShape3D_j8qy0"]
 radius = 1.2
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0wuwr"]
-transparency = 1
-cull_mode = 2
-shading_mode = 0
-albedo_color = Color(1, 1, 1, 0.35000002)
-
 [sub_resource type="CylinderMesh" id="CylinderMesh_833lo"]
-material = SubResource("StandardMaterial3D_0wuwr")
 top_radius = 0.02
 bottom_radius = 0.18
 height = 4.0
+cap_top = false
+cap_bottom = false
 
 [node name="LootEngram" type="RigidBody3D" unique_id=583142717]
 script = ExtResource("1_0wuwr")
