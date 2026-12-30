@@ -5,6 +5,7 @@
 [resource]
 script = ExtResource("1_5pjby")
 weapon_name = "Constrictor Shotgun"
+rarity = 2
 category = 3
 fire_mode = 1
 base_damage = 24.0
@@ -12,4 +13,5 @@ fire_rate = 2.2
 magazine_size = 8
 pellets_per_shot = 8
 spread_degrees = 5.5
+special_perk_description = "High close-range stagger, wide spread"
 metadata/_custom_type_script = "uid://ct2krc3mnb1cr"

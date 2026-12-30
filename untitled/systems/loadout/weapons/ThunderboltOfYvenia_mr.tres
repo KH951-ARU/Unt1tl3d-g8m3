@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3 uid="uid://pp4h8bqig8o0"]
+
+[ext_resource type="Script" uid="uid://ct2krc3mnb1cr" path="res://systems/loadout/weapon data/weapon_data.gd" id="1_bg2cg"]
+
+[resource]
+script = ExtResource("1_bg2cg")
+weapon_name = "Thunderbolt of Yvenia"
+rarity = 5
+category = 2
+fire_mode = 1
+base_damage = 135.0
+fire_rate = 4.2
+magazine_size = 16
+pellets_per_shot = 8
+spread_degrees = 5.5
+damage_type = 4
+anti_health_tag = 1
+special_perk_description = "33% chance for huge lightning strike"
+metadata/_custom_type_script = "uid://ct2krc3mnb1cr"

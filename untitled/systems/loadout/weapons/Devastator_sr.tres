@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3 uid="uid://rwqfsgay0liu"]
+
+[ext_resource type="Script" uid="uid://ct2krc3mnb1cr" path="res://systems/loadout/weapon data/weapon_data.gd" id="1_oy2mi"]
+
+[resource]
+script = ExtResource("1_oy2mi")
+weapon_name = "Devastator"
+rarity = 3
+category = 4
+fire_mode = 1
+base_damage = 420.0
+fire_rate = 0.9
+magazine_size = 5
+ads_fov = 22.0
+is_blast = true
+special_perk_description = "Explosive high-caliber rounds"
+metadata/_custom_type_script = "uid://ct2krc3mnb1cr"

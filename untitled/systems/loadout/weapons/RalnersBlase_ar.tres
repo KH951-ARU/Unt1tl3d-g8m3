@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3 uid="uid://nxqpf5irft0x"]
+
+[ext_resource type="Script" uid="uid://ct2krc3mnb1cr" path="res://systems/loadout/weapon data/weapon_data.gd" id="1_w7yni"]
+
+[resource]
+script = ExtResource("1_w7yni")
+weapon_name = "Ralner's Blaze"
+rarity = 4
+base_damage = 52.0
+fire_rate = 9.5
+magazine_size = 40
+damage_type = 2
+special_perk_description = "Perk: 5-hit streak ignites target"
+metadata/_custom_type_script = "uid://ct2krc3mnb1cr"

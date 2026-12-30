@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3 uid="uid://cu5v6acj3rwxk"]
+
+[ext_resource type="Script" uid="uid://ct2krc3mnb1cr" path="res://systems/loadout/weapon data/weapon_data.gd" id="1_gijsk"]
+
+[resource]
+script = ExtResource("1_gijsk")
+weapon_name = "Endless Siege"
+rarity = 5
+category = 5
+base_damage = 68.0
+fire_rate = 14.0
+magazine_size = 200
+anti_health_tag = 2
+special_perk_description = "
++100% mag size
+"
+allowed_archetypes = Array[int]([1])
+metadata/_custom_type_script = "uid://ct2krc3mnb1cr"

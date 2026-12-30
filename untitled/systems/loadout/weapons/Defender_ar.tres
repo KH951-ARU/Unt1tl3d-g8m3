@@ -4,4 +4,5 @@
 
 [resource]
 script = ExtResource("1_uelq6")
+special_perk_description = "Balanced kinetic mid-range rifle"
 metadata/_custom_type_script = "uid://ct2krc3mnb1cr"
