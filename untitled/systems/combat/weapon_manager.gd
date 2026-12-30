@@ -119,6 +119,14 @@ func _process(delta: float) -> void:
 	if weapon == null:
 		return
 
+	if Input.is_physical_key_pressed(KEY_F2) and _trigger_released:
+		_trigger_released = false
+		var next_rarity: int = (weapon.rarity + 1) % WeaponData.Rarity.size()
+		var upgraded := WeaponFactory.roll_weapon_variant(weapon, next_rarity as WeaponData.Rarity)
+		equip_weapon(active_slot, upgraded)
+		return
+
+
 	if _fire_cooldown > 0.0:
 		_fire_cooldown -= delta
 

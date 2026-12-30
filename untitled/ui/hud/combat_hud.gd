@@ -91,10 +91,16 @@ func _on_weapon_switched(slot_index: int, weapon: WeaponData) -> void:
 		return
 	if weapon == null:
 		weapon_name_label.text = "[%d] EMPTY" % (slot_index + 1)
+		weapon_name_label.modulate = Color.WHITE
 		if ammo_label != null:
 			ammo_label.text = "-- / --"
 	else:
-		weapon_name_label.text = "[%d] %s" % [slot_index + 1, weapon.weapon_name.to_upper()]
+		weapon_name_label.text = "[%d] %s (PWR %d)" % [
+			slot_index + 1,
+			weapon.weapon_name.to_upper(),
+			weapon.power_level
+		]
+		weapon_name_label.modulate = weapon.get_rarity_color()
 
 func _on_ammo_changed(current_mag: int, reserve_ammo: int) -> void:
 	if ammo_label == null:
