@@ -94,6 +94,7 @@ muzzle_flash = NodePath("../CameraPivot/Weaponholder/MuzzlePoint/MuzzleFlash")
 spring_arm = NodePath("../CameraPivot/SpringArm3D")
 
 [node name="CombatHUD" parent="." unique_id=16523352 instance=ExtResource("4_0ov6u")]
+player_path = NodePath("..")
 
 [node name="ScopeOverlay" type="CanvasLayer" parent="." unique_id=403157760]
 
