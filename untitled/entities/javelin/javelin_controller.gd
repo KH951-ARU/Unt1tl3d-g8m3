@@ -37,7 +37,7 @@ enum MoveState { GROUND, FLIGHT, HOVER }
 @onready var health: HealthComponent = get_node_or_null("HealthComponent")
 @onready var weapons: WeaponManager = get_node_or_null("WeaponManager")
 @onready var scope_overlay: CanvasLayer = $ScopeOverlay
-@onready var weapon_model: Node3D = $Head/Camera3D/SniperRifle
+
 
 @export_storage var state: MoveState = MoveState.GROUND
 @export_storage var overheated: bool = false
@@ -75,7 +75,7 @@ func _ready() -> void:
 	camera.current = true
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 func _process(delta: float) -> void:
-	handle_aiming(delta)
+	pass
 
 func apply_class_data(data: JavelinClassData) -> void:
 	if data == null:
@@ -231,15 +231,3 @@ func _action_just_pressed(action: StringName, fallback_key: Key) -> bool:
 		return Input.is_action_just_pressed(action)
 	return down_now and not was_down
 
-func handle_aiming(delta: float) -> void:
-	# Check if holding aim while a sniper rifle is active
-	is_aiming = Input.is_action_pressed("aim") and is_sniper_equipped
-	
-	# Smoothly interpolate the Camera FOV
-	var target_fov: float = sniper_zoom_fov if is_aiming else default_fov
-	camera.fov = lerp(camera.fov, target_fov, zoom_speed * delta)
-	
-	# Toggle the 2D scope overlay and hide the 3D viewmodel once zoomed in
-	var fully_scoped: bool = is_aiming and camera.fov <= (sniper_zoom_fov + 15.0)
-	scope_overlay.visible = fully_scoped
-	weapon_model.visible = not fully_scoped

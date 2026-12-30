@@ -28,7 +28,7 @@ signal hit_confirmed(target: Node, damage: float, is_crit: bool)
 @export var ads_speed: float = 12.0
 @export var ads_shoulder_offset: Vector3 = Vector3(0.65, 0.15, -0.75) # Shifts over right shoulder & closer
 @export var ads_sensitivity_multiplier: float = 0.6
-
+@export var scope_overlay: CanvasLayer
 
 
 var is_aiming: bool = false
@@ -385,7 +385,6 @@ func _update_recoil(delta: float) -> void:
 
 func _update_ads(delta: float) -> void:
 	var weapon := get_active_weapon()
-	# Cancel ADS while reloading or if no weapon is equipped
 	is_aiming = (weapon != null) and (not _is_reloading) and _is_aim_pressed()
 
 	var target_fov: float = weapon.ads_fov if (is_aiming and weapon != null) else _hip_fov
@@ -395,6 +394,15 @@ func _update_ads(delta: float) -> void:
 		camera.fov = lerp(camera.fov, target_fov, ads_speed * delta)
 	if spring_arm != null:
 		spring_arm.position = spring_arm.position.lerp(target_arm_pos, ads_speed * delta)
+
+	# Toggle Sniper Scope Overlay & hide 3D rifle mesh when zoomed in
+	var is_sniper := weapon != null and weapon.category == WeaponData.WeaponCategory.SNIPER_RIFLE
+	var show_scope := is_aiming and is_sniper and camera != null and camera.fov <= (weapon.ads_fov + 12.0)
+
+	if scope_overlay != null:
+		scope_overlay.visible = show_scope
+	if weapon_holder != null:
+		weapon_holder.visible = not show_scope
 
 func _is_aim_pressed() -> bool:
 	if InputMap.has_action(&"aim") and not InputMap.action_get_events(&"aim").is_empty():
