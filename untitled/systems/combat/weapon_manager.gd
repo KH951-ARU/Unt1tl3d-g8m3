@@ -90,8 +90,13 @@ func get_active_weapon() -> WeaponData:
 	return _slots[active_slot]
 
 func _process(delta: float) -> void:
-	if not is_multiplayer_authority(): return
-	_update_recoil_and_flash(delta)
+	# Run flash countdown on ALL peers so remote muzzle flashes turn off properly
+	_update_flash_timer(delta)
+
+	if not is_multiplayer_authority():
+		return
+
+	_update_recoil(delta)
 	var weapon := get_active_weapon()
 	if weapon == null:
 		return
@@ -133,7 +138,10 @@ func _fire_shot(weapon: WeaponData) -> void:
 	_mag_ammo[active_slot] -= 1
 	_fire_cooldown = 1.0 / max(weapon.fire_rate, 0.1)
 	_emit_ammo()
-	_trigger_recoil_and_flash(weapon)
+	_trigger_local_recoil(weapon)
+
+	# Broadcast muzzle flash once per shot across all peers (including self)
+	_rpc_play_muzzle_flash.rpc(weapon.damage_type)
 
 	for i in weapon.pellets_per_shot:
 		_perform_raycast(weapon)
@@ -160,9 +168,9 @@ func _perform_raycast(weapon: WeaponData) -> void:
 
 	var tracer_start := muzzle_point.global_position if muzzle_point != null else origin + camera.global_basis.x * 0.35 - camera.global_basis.y * 0.25
 	var tracer_end: Vector3 = hit["position"] if not hit.is_empty() else end_pos
-	_spawn_tracer(tracer_start, tracer_end, weapon.damage_type)
 
 	if hit.is_empty():
+		_rpc_play_shot_vfx.rpc(tracer_start, tracer_end, weapon.damage_type, false, Vector3.UP, false, false)
 		return
 
 	var collider: Node = hit["collider"]
@@ -178,7 +186,24 @@ func _perform_raycast(weapon: WeaponData) -> void:
 		hit_confirmed.emit(target_root, dmg, is_crit)
 		print("Hit %s for %.1f%s" % [target_root.name, dmg, " (CRIT)" if is_crit else ""])
 
-	_spawn_impact_sparks(hit["position"], hit["normal"], is_crit, hit_shield)
+	_rpc_play_shot_vfx.rpc(tracer_start, tracer_end, weapon.damage_type, true, hit["normal"], is_crit, hit_shield)
+
+@rpc("authority", "call_local", "unreliable")
+func _rpc_play_muzzle_flash(dmg_type: int) -> void:
+	var flash_color := _get_element_color(dmg_type as HealthComponent.DamageType)
+	if muzzle_light != null:
+		muzzle_light.light_color = flash_color
+		muzzle_light.visible = true
+	if muzzle_flash != null:
+		muzzle_flash.rotation.z = randf_range(0.0, TAU)
+		muzzle_flash.visible = true
+	_flash_timer = muzzle_flash_duration
+
+@rpc("authority", "call_local", "unreliable")
+func _rpc_play_shot_vfx(from_pos: Vector3, to_pos: Vector3, dmg_type: int, did_hit: bool, normal: Vector3, is_crit: bool, hit_shield: bool) -> void:
+	_spawn_tracer(from_pos, to_pos, dmg_type as HealthComponent.DamageType)
+	if did_hit:
+		_spawn_impact_sparks(to_pos, normal, is_crit, hit_shield)
 
 func _spawn_tracer(from_pos: Vector3, to_pos: Vector3, dmg_type: HealthComponent.DamageType) -> void:
 	var mesh_instance := MeshInstance3D.new()
@@ -286,8 +311,7 @@ func _just_pressed(action: StringName, fallback_key: Key, is_reload: bool) -> bo
 func _emit_ammo() -> void:
 	ammo_changed.emit(_mag_ammo[active_slot], _reserve_ammo[active_slot])
 
-func _trigger_recoil_and_flash(weapon: WeaponData) -> void:
-	# Scale recoil up slightly for high-impact weapons like shotguns or snipers
+func _trigger_local_recoil(weapon: WeaponData) -> void:
 	var scale_mult: float = 1.8 if weapon.pellets_per_shot > 1 else 1.0
 	var kick_x: float = deg_to_rad(vertical_recoil_deg * scale_mult)
 	var kick_y: float = deg_to_rad(randf_range(-horizontal_recoil_deg, horizontal_recoil_deg) * scale_mult)
@@ -301,16 +325,7 @@ func _trigger_recoil_and_flash(weapon: WeaponData) -> void:
 	if get_parent() is Node3D:
 		get_parent().rotate_y(kick_y)
 
-	var flash_color := _get_element_color(weapon.damage_type)
-	if muzzle_light != null:
-		muzzle_light.light_color = flash_color
-		muzzle_light.visible = true
-	if muzzle_flash != null:
-		muzzle_flash.rotation.z = randf_range(0.0, TAU)
-		muzzle_flash.visible = true
-	_flash_timer = muzzle_flash_duration
-
-func _update_recoil_and_flash(delta: float) -> void:
+func _update_flash_timer(delta: float) -> void:
 	if _flash_timer > 0.0:
 		_flash_timer -= delta
 		if _flash_timer <= 0.0:
@@ -319,7 +334,7 @@ func _update_recoil_and_flash(delta: float) -> void:
 			if muzzle_flash != null:
 				muzzle_flash.visible = false
 
-	# Smoothly recover camera pitch/yaw from recoil
+func _update_recoil(delta: float) -> void:
 	if _recoil_offset.length_squared() > 0.000001:
 		var recover_step: Vector2 = _recoil_offset.lerp(Vector2.ZERO, recoil_recovery_speed * delta)
 		var diff: Vector2 = _recoil_offset - recover_step
@@ -331,7 +346,6 @@ func _update_recoil_and_flash(delta: float) -> void:
 		if get_parent() is Node3D:
 			get_parent().rotate_y(-diff.y)
 
-	# Smoothly return the rifle mesh forward after kicking back
 	if weapon_holder != null:
 		_kickback_offset = move_toward(_kickback_offset, 0.0, recoil_recovery_speed * 0.04 * delta)
 		weapon_holder.position = _weapon_base_pos + Vector3(0.0, _kickback_offset * 0.15, _kickback_offset)
