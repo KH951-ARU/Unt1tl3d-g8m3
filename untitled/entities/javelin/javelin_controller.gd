@@ -231,3 +231,13 @@ func _action_just_pressed(action: StringName, fallback_key: Key) -> bool:
 		return Input.is_action_just_pressed(action)
 	return down_now and not was_down
 
+func equip_weapon(new_weapon: WeaponData) -> void:
+	if weapons == null or new_weapon == null:
+		return
+	var arch: int = class_data.archetype if class_data != null else -1
+	if weapons.equip_weapon(weapons.active_slot, new_weapon, arch):
+		print("Looted [%s | PWR %d] %s" % [
+			new_weapon.get_rarity_name(),
+			new_weapon.power_level,
+			new_weapon.weapon_name
+		])
