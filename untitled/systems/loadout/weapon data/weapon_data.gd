@@ -98,3 +98,77 @@ func calculate_shot_damage(is_crit: bool = false) -> float:
 	if is_crit:
 		dmg *= crit_multiplier
 	return dmg
+
+static func roll_random_weapon(archetype_filter: JavelinClassData.Archetype = -1) -> WeaponData:
+	var w := WeaponData.new()
+	
+	# 1. Roll Rarity (Anthem 6-tier weights)
+	var roll := randf()
+	if roll < 0.35:
+		w.rarity = Rarity.COMMON
+		w.power_level = randi_range(1, 10)
+	elif roll < 0.62:
+		w.rarity = Rarity.UNCOMMON
+		w.power_level = randi_range(11, 20)
+	elif roll < 0.80:
+		w.rarity = Rarity.RARE
+		w.power_level = randi_range(21, 30)
+	elif roll < 0.92:
+		w.rarity = Rarity.EPIC
+		w.power_level = randi_range(31, 38)
+	elif roll < 0.98:
+		w.rarity = Rarity.MASTERWORK
+		w.power_level = 61
+	else:
+		w.rarity = Rarity.LEGENDARY
+		w.power_level = 80
+
+	# 2. Pick Archetype & Base Stats
+	var pool := [
+		{
+			"name": "Defender", "mw_name": "Ralner's Blaze", "cat": WeaponCategory.ASSAULT_RIFLE,
+			"mode": FireMode.AUTO, "dmg": 45.0, "rof": 9.0, "mag": 32, "res": 256, "pellets": 1, "spread": 1.2,
+			"perk": "Ignites targets on a 5-hit streak."
+		},
+		{
+			"name": "Relentless", "mw_name": "Artinia's Gambit", "cat": WeaponCategory.LMG,
+			"mode": FireMode.AUTO, "dmg": 38.0, "rof": 11.5, "mag": 100, "res": 500, "pellets": 1, "spread": 2.2,
+			"perk": "Reloading detonates a Combo explosion on nearby primed enemies."
+		},
+		{
+			"name": "Whirlwind", "mw_name": "Truth of Tarsis", "cat": WeaponCategory.SNIPER_RIFLE,
+			"mode": FireMode.SEMI_AUTO, "dmg": 240.0, "rof": 1.4, "mag": 5, "res": 25, "pellets": 1, "spread": 0.1,
+			"perk": "Weak-point hits trigger a massive area blast."
+		},
+		{
+			"name": "Constrictor", "mw_name": "Rolling Carnage", "cat": WeaponCategory.SHOTGUN,
+			"mode": FireMode.SEMI_AUTO, "dmg": 32.0, "rof": 2.2, "mag": 8, "res": 48, "pellets": 8, "spread": 5.5,
+			"perk": "Dashing increases weapon damage by 50% for 20 seconds."
+		},
+		{
+			"name": "Blastback", "mw_name": "Avenging Herald", "cat": WeaponCategory.HEAVY_PISTOL,
+			"mode": FireMode.SEMI_AUTO, "dmg": 110.0, "rof": 3.5, "mag": 6, "res": 42, "pellets": 1, "spread": 0.6,
+			"perk": "Hovering increases weapon damage by 200%."
+		}
+	]
+
+	var pick: Dictionary = pool.pick_random()
+	w.category = pick["cat"]
+	w.fire_mode = pick["mode"]
+	w.base_damage = pick["dmg"]
+	w.fire_rate = pick["rof"]
+	w.magazine_size = pick["mag"]
+	w.max_reserve_ammo = pick["res"]
+	w.pellets_per_shot = pick["pellets"]
+	w.spread_degrees = pick["spread"]
+
+	# 3. Name, Inscriptions & Masterwork/Legendary Perks
+	if w.rarity >= Rarity.MASTERWORK:
+		w.weapon_name = pick["mw_name"]
+		w.special_perk_description = pick["perk"]
+		w.additive_damage_bonus = snappedf(randf_range(0.75, 2.25), 0.05) # +75% to +225% inscription
+	else:
+		w.weapon_name = "%s %s" % [w.get_rarity_name(), pick["name"]]
+		w.additive_damage_bonus = snappedf(randf_range(0.0, 0.35), 0.05) if w.rarity >= Rarity.RARE else 0.0
+
+	return w

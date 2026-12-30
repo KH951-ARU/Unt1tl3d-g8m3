@@ -1,0 +1,51 @@
+[gd_scene format=3 uid="uid://bu8jsm5iwwpsk"]
+
+[ext_resource type="Script" uid="uid://etdp7s442714" path="res://entities/loot engram/loot_engram.gd" id="1_0wuwr"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_w6vqm"]
+radius = 0.35
+
+[sub_resource type="SphereMesh" id="SphereMesh_0wuwr"]
+radius = 0.28
+height = 0.56
+radial_segments = 6
+rings = 2
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_j8qy0"]
+radius = 1.2
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0wuwr"]
+transparency = 1
+cull_mode = 2
+shading_mode = 0
+albedo_color = Color(1, 1, 1, 0.35000002)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_833lo"]
+material = SubResource("StandardMaterial3D_0wuwr")
+top_radius = 0.02
+bottom_radius = 0.18
+height = 4.0
+
+[node name="LootEngram" type="Node3D" unique_id=442834456]
+script = ExtResource("1_0wuwr")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1770662984]
+shape = SubResource("SphereShape3D_w6vqm")
+
+[node name="EngramMesh" type="MeshInstance3D" parent="." unique_id=686704758]
+mesh = SubResource("SphereMesh_0wuwr")
+
+[node name="PickUpArea" type="Area3D" parent="." unique_id=1099403102]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PickUpArea" unique_id=1153367946]
+shape = SubResource("SphereShape3D_j8qy0")
+
+[node name="BeamAnchor" type="Node3D" parent="." unique_id=1583697080]
+
+[node name="RarityBeam" type="MeshInstance3D" parent="BeamAnchor" unique_id=110517014]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+mesh = SubResource("CylinderMesh_833lo")
+
+[node name="OmniLight3D" type="OmniLight3D" parent="BeamAnchor" unique_id=871934897]
+light_energy = 2.0
+omni_range = 4.0

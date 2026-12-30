@@ -26,6 +26,9 @@ radius = 0.28
 
 [node name="TestDummy" type="StaticBody3D" unique_id=791673923]
 script = ExtResource("1_oyi6j")
+max_armor = null
+max_shield = null
+respawn_delay = null
 
 [node name="BodyCollision" type="CollisionShape3D" parent="." unique_id=1633449076]
 shape = SubResource("CapsuleShape3D_gvdph")

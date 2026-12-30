@@ -1,5 +1,7 @@
 extends StaticBody3D
 
+const LOOT_DROP_SCENE: PackedScene = preload("res://entities/loot engram/loot_engram.tscn")
+
 @export var max_armor: float = 600.0
 @export var max_shield: float = 300.0
 @export var respawn_delay: float = 3.0
@@ -44,6 +46,12 @@ func _on_died() -> void:
 	status_label.modulate = Color(1.0, 0.3, 0.3)
 	_set_collisions_disabled(true)
 	visible = false
+
+	# Spawn and pop the loot engram
+	var engram: LootEngram = LOOT_DROP_SCENE.instantiate()
+	engram.weapon_data = WeaponData.roll_random_weapon()
+	get_tree().current_scene.add_child(engram)
+	engram.global_position = global_position + Vector3(0.0, 1.2, 0.0)
 
 	await get_tree().create_timer(respawn_delay).timeout
 	_reset_dummy()
