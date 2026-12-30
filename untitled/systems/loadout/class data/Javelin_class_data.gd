@@ -17,5 +17,5 @@ enum ComboBonus {IMPACT, BLAST, CHAINS, AURA}
 @export_group("Mobility Overrides")
 @export var walk_speed: float = 8.0
 @export var flight_speed: float = 24.0
-@export var hover_heat_multipler: float = 1.0
+@export var hover_heat_multiplier: float = 1.0
 @export var max_jumps: int = 1 

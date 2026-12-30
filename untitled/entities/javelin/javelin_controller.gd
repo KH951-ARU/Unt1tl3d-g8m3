@@ -31,11 +31,11 @@ enum MoveState { GROUND, FLIGHT, HOVER }
 @onready var health: HealthComponent = get_node_or_null("HealthComponent")
 @onready var weapons: WeaponManager = get_node_or_null("WeaponManager")
 
+@export_storage var state: MoveState = MoveState.GROUND
+@export_storage var overheated: bool = false
 
-@export var state: MoveState = MoveState.GROUND
-@export var heat: float = 0.0
-@export var overheated: bool = false
-@export var in_cooling_water: bool = false
+var heat: float = 0.0
+var in_cooling_water: bool = false
 
 var _prev_fallback_down: Dictionary = {}
 var _takeoff_grace: float = 0.0
@@ -44,9 +44,14 @@ var _max_jumps: int = 1
 var _hover_heat_mult: float = 1.0
 
 func _enter_tree() -> void:
-	set_multiplayer_authority(name.to_int() if name.is_valid_int() else 1)
+	set_multiplayer_authority(name.to_int())
 
 func _ready() -> void:
+	if class_data != null:
+		apply_class_data(class_data)
+	else:
+		push_warning("Javelin: No class_data assigned in Inspector; using default stats.")
+
 	if not is_multiplayer_authority():
 		camera.current = false
 		var hud := get_node_or_null("CombatHUD")
@@ -55,13 +60,9 @@ func _ready() -> void:
 		set_physics_process(false)
 		set_process_unhandled_input(false)
 		return
+
 	camera.current = true
-	
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	if class_data != null:
-		apply_class_data(class_data)
-	else:
-		push_warning("Javelin: No class_data assigned in Inspector; using default stats.")
 
 func apply_class_data(data: JavelinClassData) -> void:
 	if data == null:
@@ -82,8 +83,10 @@ func apply_class_data(data: JavelinClassData) -> void:
 
 	print("Equipped Javelin class: %s" % data.class_name_str)
 
-
 func _unhandled_input(event: InputEvent) -> void:
+	if not is_multiplayer_authority():
+		return
+
 	if event is InputEventMouseButton and event.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
@@ -94,13 +97,6 @@ func _unhandled_input(event: InputEvent) -> void:
 
 	if event.is_action_pressed("ui_cancel"):
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	
-	if event.is_action_pressed("toggle_flight") and flight_allowed and not overheated:
-		state = MoveState.GROUND if state == MoveState.FLIGHT else MoveState.FLIGHT
-
-	if event.is_action_pressed("toggle_hover") and flight_allowed and not overheated:
-		state = MoveState.GROUND if state == MoveState.HOVER else MoveState.HOVER
-
 
 func _physics_process(delta: float) -> void:
 	if _takeoff_grace > 0.0:

@@ -15,18 +15,16 @@ func _ready() -> void:
 			_spawn_player(peer_id)
 
 func _spawn_player(peer_id: int) -> void:
-	var players_root := get_node("Players")
-	if players_root.has_node(str(peer_id)):
+	if has_node(str(peer_id)):
 		return
 
 	var javelin := player_scene.instantiate()
 	javelin.name = str(peer_id) # Name matches peer_id so _enter_tree() assigns authority
-	players_root.add_child(javelin, true)
+	add_child(javelin, true)
 	var offset := Vector3((peer_id % 4) * 2.5, 0.0, 0.0)
 	javelin.global_position = spawn_origin + offset
 
 func _despawn_player(peer_id: int) -> void:
-	var players_root := get_node("Players")
-	var javelin := players_root.get_node_or_null(str(peer_id))
+	var javelin := get_node_or_null(str(peer_id))
 	if javelin != null:
 		javelin.queue_free()
