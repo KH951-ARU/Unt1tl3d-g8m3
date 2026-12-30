@@ -5,6 +5,7 @@
 [ext_resource type="Script" uid="uid://2u7uwp6883bi" path="res://systems/network/squad_spawner.gd" id="3_xtka6"]
 
 [sub_resource type="Environment" id="Environment_s8ejl"]
+glow_enabled = true
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_s8ejl"]
 size = Vector3(4, 2.5, 4)

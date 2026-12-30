@@ -6,6 +6,9 @@
 [ext_resource type="Script" uid="uid://2u7uwp6883bi" path="res://systems/network/squad_spawner.gd" id="5_1oeas"]
 [ext_resource type="PackedScene" uid="uid://cotlh4lm3mudv" path="res://entities/enemies/dev/Test dummy.tscn" id="5_32668"]
 
+[sub_resource type="Environment" id="Environment_32668"]
+glow_enabled = true
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_todv0"]
 albedo_texture = ExtResource("2_qkupp")
 uv2_world_triplanar = true
@@ -21,6 +24,9 @@ size = Vector3(100, 1, 100)
 size = Vector3(100, 1, 100)
 
 [node name="Test Room" type="Node3D" unique_id=2058109652]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=291145844]
+environment = SubResource("Environment_32668")
 
 [node name="Floor" type="StaticBody3D" parent="." unique_id=1386492527]
 disable_mode = 1
