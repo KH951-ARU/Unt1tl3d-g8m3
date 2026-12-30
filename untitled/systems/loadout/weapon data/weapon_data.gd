@@ -40,6 +40,11 @@ enum AntiHealthTag { NONE, SHIELD_BREAKER, ARMOR_BUSTER }
 @export var is_blast: bool = false
 @export var additive_damage_bonus: float = 0.0 # e.g. 0.50 for +50% Weapon Dmg inscription
 
+@export_group("Aim Down Sights (ADS)")
+@export var ads_fov: float = 55.0              # Default hip-fire is usually 75.0
+@export var ads_spread_multiplier: float = 0.35 # Tightens bullet spread to 35% while aiming
+@export var ads_recoil_multiplier: float = 0.65 # Reduces camera kick while aiming
+
 @export_group("Class Restrictions")
 @export var allowed_archetypes: Array[JavelinClassData.Archetype] = [
 	JavelinClassData.Archetype.RANGER,

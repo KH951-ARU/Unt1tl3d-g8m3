@@ -22,6 +22,18 @@ signal hit_confirmed(target: Node, damage: float, is_crit: bool)
 @export var recoil_recovery_speed: float = 12.0
 @export var muzzle_flash_duration: float = 0.045
 
+@export var spring_arm: SpringArm3D
+
+@export_group("Third-Person ADS")
+@export var ads_speed: float = 12.0
+@export var ads_shoulder_offset: Vector3 = Vector3(0.65, 0.15, -0.75) # Shifts over right shoulder & closer
+@export var ads_sensitivity_multiplier: float = 0.6
+
+
+
+var is_aiming: bool = false
+var _hip_fov: float = 75.0
+var _hip_arm_pos: Vector3 = Vector3.ZERO
 var _recoil_offset: Vector2 = Vector2.ZERO
 var _kickback_offset: float = 0.0
 var _weapon_base_pos: Vector3 = Vector3.ZERO
@@ -50,6 +62,11 @@ func _ready() -> void:
 		muzzle_light.visible = false
 	if muzzle_flash != null:
 		muzzle_flash.visible = false
+	if camera != null:
+		_hip_fov = camera.fov
+	if spring_arm != null:
+		_hip_arm_pos = spring_arm.position
+
 
 func equip_weapon(slot: int, data: WeaponData, archetype: int = -1) -> bool:
 	if slot < 0 or slot > 1:
@@ -97,6 +114,7 @@ func _process(delta: float) -> void:
 		return
 
 	_update_recoil(delta)
+	_update_ads(delta)
 	var weapon := get_active_weapon()
 	if weapon == null:
 		return
@@ -153,10 +171,13 @@ func _perform_raycast(weapon: WeaponData) -> void:
 	if camera == null:
 		return
 
+
+
 	var space_state := camera.get_world_3d().direct_space_state
 	var origin := camera.global_position
 	var forward := -camera.global_basis.z
 
+	var effective_spread: float = weapon.spread_degrees * (weapon.ads_spread_multiplier if is_aiming else 1.0)
 	var spread_rad := deg_to_rad(weapon.spread_degrees)
 	var dir := forward.rotated(camera.global_basis.x, randf_range(-spread_rad, spread_rad))
 	dir = dir.rotated(camera.global_basis.y, randf_range(-spread_rad, spread_rad)).normalized()
@@ -312,9 +333,13 @@ func _emit_ammo() -> void:
 	ammo_changed.emit(_mag_ammo[active_slot], _reserve_ammo[active_slot])
 
 func _trigger_local_recoil(weapon: WeaponData) -> void:
+	
 	var scale_mult: float = 1.8 if weapon.pellets_per_shot > 1 else 1.0
 	var kick_x: float = deg_to_rad(vertical_recoil_deg * scale_mult)
 	var kick_y: float = deg_to_rad(randf_range(-horizontal_recoil_deg, horizontal_recoil_deg) * scale_mult)
+	var ads_mult: float = weapon.ads_recoil_multiplier if is_aiming else 1.0
+	
+
 
 	_recoil_offset += Vector2(kick_x, kick_y)
 	_kickback_offset = min(_kickback_offset + weapon_kickback * scale_mult, 0.22)
@@ -349,3 +374,21 @@ func _update_recoil(delta: float) -> void:
 	if weapon_holder != null:
 		_kickback_offset = move_toward(_kickback_offset, 0.0, recoil_recovery_speed * 0.04 * delta)
 		weapon_holder.position = _weapon_base_pos + Vector3(0.0, _kickback_offset * 0.15, _kickback_offset)
+
+func _update_ads(delta: float) -> void:
+	var weapon := get_active_weapon()
+	# Cancel ADS while reloading or if no weapon is equipped
+	is_aiming = (weapon != null) and (not _is_reloading) and _is_aim_pressed()
+
+	var target_fov: float = weapon.ads_fov if (is_aiming and weapon != null) else _hip_fov
+	var target_arm_pos: Vector3 = (_hip_arm_pos + ads_shoulder_offset) if is_aiming else _hip_arm_pos
+
+	if camera != null:
+		camera.fov = lerp(camera.fov, target_fov, ads_speed * delta)
+	if spring_arm != null:
+		spring_arm.position = spring_arm.position.lerp(target_arm_pos, ads_speed * delta)
+
+func _is_aim_pressed() -> bool:
+	if InputMap.has_action(&"aim") and not InputMap.action_get_events(&"aim").is_empty():
+		return Input.is_action_pressed(&"aim")
+	return Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)

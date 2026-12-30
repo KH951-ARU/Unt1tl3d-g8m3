@@ -26,10 +26,18 @@ enum MoveState { GROUND, FLIGHT, HOVER }
 @export_group("Camera")
 @export var mouse_sensitivity: float = 0.0025
 
+@export_group("Aim & Scope Settings")
+@export var default_fov: float = 75.0
+@export var sniper_zoom_fov: float = 20.0
+@export var zoom_speed: float = 12.0
+@export var aim_sensitivity_multiplier: float = 0.35
+
 @onready var camera_pivot: Node3D = $CameraPivot
 @onready var camera: Camera3D = $CameraPivot/SpringArm3D/Camera3D
 @onready var health: HealthComponent = get_node_or_null("HealthComponent")
 @onready var weapons: WeaponManager = get_node_or_null("WeaponManager")
+@onready var scope_overlay: CanvasLayer = $ScopeOverlay
+@onready var weapon_model: Node3D = $Head/Camera3D/SniperRifle
 
 @export_storage var state: MoveState = MoveState.GROUND
 @export_storage var overheated: bool = false
@@ -42,6 +50,9 @@ var _takeoff_grace: float = 0.0
 var _jumps_used: int = 0
 var _max_jumps: int = 1
 var _hover_heat_mult: float = 1.0
+
+var is_sniper_equipped: bool = true # Link this to your weapon manager
+var is_aiming: bool = false
 
 func _enter_tree() -> void:
 	set_multiplayer_authority(name.to_int())
@@ -63,6 +74,8 @@ func _ready() -> void:
 
 	camera.current = true
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+func _process(delta: float) -> void:
+	handle_aiming(delta)
 
 func apply_class_data(data: JavelinClassData) -> void:
 	if data == null:
@@ -86,6 +99,13 @@ func apply_class_data(data: JavelinClassData) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not is_multiplayer_authority():
 		return
+	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		var sens: float = mouse_sensitivity
+		if weapons != null and weapons.is_aiming:
+			sens *= weapons.ads_sensitivity_multiplier
+		rotate_y(-event.relative.x * sens)
+		camera_pivot.rotate_x(-event.relative.y * sens)
+		camera_pivot.rotation.x = clamp(camera_pivot.rotation.x, deg_to_rad(-70.0), deg_to_rad(70.0))
 
 	if event is InputEventMouseButton and event.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -97,6 +117,10 @@ func _unhandled_input(event: InputEvent) -> void:
 
 	if event.is_action_pressed("ui_cancel"):
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+	if weapons != null and weapons.is_aiming and state == MoveState.FLIGHT:
+		_set_state(MoveState.HOVER, "ADS air brake")
+
 
 func _physics_process(delta: float) -> void:
 	if _takeoff_grace > 0.0:
@@ -206,3 +230,16 @@ func _action_just_pressed(action: StringName, fallback_key: Key) -> bool:
 	if InputMap.has_action(action) and not InputMap.action_get_events(action).is_empty():
 		return Input.is_action_just_pressed(action)
 	return down_now and not was_down
+
+func handle_aiming(delta: float) -> void:
+	# Check if holding aim while a sniper rifle is active
+	is_aiming = Input.is_action_pressed("aim") and is_sniper_equipped
+	
+	# Smoothly interpolate the Camera FOV
+	var target_fov: float = sniper_zoom_fov if is_aiming else default_fov
+	camera.fov = lerp(camera.fov, target_fov, zoom_speed * delta)
+	
+	# Toggle the 2D scope overlay and hide the 3D viewmodel once zoomed in
+	var fully_scoped: bool = is_aiming and camera.fov <= (sniper_zoom_fov + 15.0)
+	scope_overlay.visible = fully_scoped
+	weapon_model.visible = not fully_scoped
