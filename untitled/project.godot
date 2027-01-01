@@ -20,6 +20,8 @@ NetworkManager="*uid://bjy5quhtkj8nh"
 
 [display]
 
+window/size/viewport_width=2560
+window/size/viewport_height=1600
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 
