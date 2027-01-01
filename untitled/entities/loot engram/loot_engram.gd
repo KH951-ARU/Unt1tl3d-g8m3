@@ -69,3 +69,10 @@ func _on_pickup_area_body_entered(body: Node3D) -> void:
 
 		body.equip_weapon(weapon_data)
 		queue_free()
+
+func _physics_process(delta: float) -> void:
+	var player := get_tree().get_first_node_in_group("player") as Node3D
+	if player != null:
+		var to_player := player.global_position + Vector3.UP - global_position
+		if to_player.length() < 5.0:
+			linear_velocity = to_player.normalized() * 14.0
