@@ -11,13 +11,20 @@ extends CanvasLayer
 @onready var heat_bar: ProgressBar = find_child("HeatBar", true, false)
 @onready var weapon_name_label: Label = find_child("WeaponNameLabel", true, false)
 @onready var ammo_label: Label = find_child("AmmoLabel", true, false)
+@onready var loot_banner: PanelContainer = find_child("LootBanner", true, false)
+@onready var loot_header_label: Label = find_child("LootHeaderLabel", true, false)
+@onready var loot_name_label: Label = find_child("LootNameLabel", true, false)
+@onready var loot_perk_label: Label = find_child("LootPerkLabel", true, false)
 
 var _player: Node
 var _health: HealthComponent
 var _weapons: WeaponManager
 var _hit_marker_timer: float = 0.0
+var _loot_tween: Tween
 
 func _ready() -> void:
+	if loot_banner != null:
+		loot_banner.visible = false
 	if hit_marker != null:
 		hit_marker.visible = false
 	_bind_player()
@@ -47,6 +54,7 @@ func _bind_player() -> void:
 		_weapons.ammo_changed.connect(_on_ammo_changed)
 		_weapons.reload_started.connect(_on_reload_started)
 		_weapons.hit_confirmed.connect(_on_hit_confirmed)
+		_weapons.weapon_looted.connect(_on_weapon_looted)
 
 		var active_gun: WeaponData = _weapons.get_active_weapon()
 		if active_gun != null:
@@ -121,3 +129,51 @@ func _on_hit_confirmed(_target: Node, _damage: float, is_crit: bool) -> void:
 	hit_marker.text = "CRIT!" if is_crit else "×"
 	hit_marker.modulate = Color(1.0, 0.85, 0.1) if is_crit else Color.WHITE
 	_hit_marker_timer = 0.14
+
+func _on_weapon_looted(weapon: WeaponData) -> void:
+	if loot_banner == null or weapon == null:
+		return
+
+	var rarity_color: Color = weapon.get_rarity_color()
+
+	if loot_header_label != null:
+		loot_header_label.text = "%s  •  POWER %d" % [
+			weapon.get_rarity_name().to_upper(),
+			weapon.power_level
+		]
+		loot_header_label.modulate = rarity_color
+
+	if loot_name_label != null:
+		loot_name_label.text = weapon.weapon_name.to_upper()
+		loot_name_label.modulate = rarity_color
+
+	if loot_perk_label != null:
+		var bonus_pct := int(round(weapon.additive_damage_bonus * 100.0))
+		var lines: Array[String] = []
+		if bonus_pct > 0:
+			lines.append("+%d%% Weapon Damage" % bonus_pct)
+		if not weapon.special_perk_description.is_empty():
+			lines.append("◆ %s" % weapon.special_perk_description)
+
+		loot_perk_label.visible = not lines.is_empty()
+		loot_perk_label.text = "\n".join(lines)
+
+	# Tint the panel's left border to match the engram rarity
+	var style := loot_banner.get_theme_stylebox("panel")
+	if style is StyleBoxFlat:
+		var custom_style: StyleBoxFlat = style.duplicate()
+		custom_style.border_color = rarity_color
+		loot_banner.add_theme_stylebox_override("panel", custom_style)
+
+	# Cancel any active banner animation and slide/fade in cleanly
+	if _loot_tween != null and _loot_tween.is_valid():
+		_loot_tween.kill()
+
+	loot_banner.visible = true
+	loot_banner.modulate.a = 0.0
+
+	_loot_tween = create_tween()
+	_loot_tween.tween_property(loot_banner, "modulate:a", 1.0, 0.2)
+	_loot_tween.tween_interval(3.5)
+	_loot_tween.tween_property(loot_banner, "modulate:a", 0.0, 0.4)
+	_loot_tween.tween_callback(func(): loot_banner.visible = false)

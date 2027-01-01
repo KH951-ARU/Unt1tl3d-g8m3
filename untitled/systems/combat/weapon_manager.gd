@@ -5,6 +5,7 @@ signal weapon_switched(slot_index: int, weapon: WeaponData)
 signal ammo_changed(current_mag: int, reserve_ammo: int)
 signal reload_started(duration: float)
 signal hit_confirmed(target: Node, damage: float, is_crit: bool)
+signal weapon_looted(weapon: WeaponData)
 
 @export var primary_weapon: WeaponData
 @export var secondary_weapon: WeaponData
@@ -68,7 +69,7 @@ func _ready() -> void:
 		_hip_arm_pos = spring_arm.position
 
 
-func equip_weapon(slot: int, data: WeaponData, archetype: int = -1) -> bool:
+func equip_weapon(slot: int, data: WeaponData, archetype: int = -1, is_loot: bool = false) -> bool:
 	if slot < 0 or slot > 1:
 		return false
 	if data != null and archetype != -1 and not data.can_equip(archetype as JavelinClassData.Archetype):
@@ -83,7 +84,11 @@ func equip_weapon(slot: int, data: WeaponData, archetype: int = -1) -> bool:
 		_is_reloading = false
 		weapon_switched.emit(active_slot, data)
 		_emit_ammo()
+
+	if is_loot and data != null:
+		weapon_looted.emit(data)
 	return true
+
 
 func validate_for_archetype(archetype: JavelinClassData.Archetype) -> void:
 	for slot in 2:

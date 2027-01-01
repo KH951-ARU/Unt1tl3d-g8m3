@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://d0eviuwp35n1g" path="res://ui/hud/combat_hud.gd" id="1_ecnuv"]
 [ext_resource type="StyleBox" uid="uid://dvec6yxegowpi" path="res://assets/stylebox/armorbar.tres" id="2_smg5i"]
 [ext_resource type="StyleBox" uid="uid://c0r4peexs4wxp" path="res://assets/stylebox/heatbar.tres" id="3_d4qwl"]
+[ext_resource type="StyleBox" uid="uid://btqahra8y5bqi" path="res://assets/stylebox/LootBanner.tres" id="5_0mi42"]
 
 [node name="CombatHUD" type="CanvasLayer" unique_id=16523352]
 script = ExtResource("1_ecnuv")
@@ -126,3 +127,42 @@ text = "DEFENDER ASSAULT RIFLE"
 [node name="AmmoLabel" type="Label" parent="Root/BottomRightWeapon" unique_id=376389486]
 layout_mode = 2
 text = "32 / 256"
+
+[node name="LootBanner" type="PanelContainer" parent="Root" unique_id=27834156]
+visible = false
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -40.0
+offset_top = -20.0
+offset_bottom = 20.0
+grow_horizontal = 0
+grow_vertical = 2
+theme_override_styles/panel = ExtResource("5_0mi42")
+
+[node name="MarginContainer" type="MarginContainer" parent="Root/LootBanner" unique_id=237081201]
+layout_mode = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 10
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Root/LootBanner/MarginContainer" unique_id=677681321]
+layout_mode = 2
+
+[node name="LootHeaderLabel" type="Label" parent="Root/LootBanner/MarginContainer/VBoxContainer" unique_id=86933072]
+modulate = Color(0.5989584, 0.5989584, 0.5989584, 1)
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+
+[node name="LootNameLabel" type="Label" parent="Root/LootBanner/MarginContainer/VBoxContainer" unique_id=631384803]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+
+[node name="LootPerkLabel" type="Label" parent="Root/LootBanner/MarginContainer/VBoxContainer" unique_id=1941537257]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+autowrap_mode = 3
