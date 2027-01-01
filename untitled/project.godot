@@ -17,6 +17,7 @@ config/icon="res://icon.svg"
 [autoload]
 
 NetworkManager="*uid://bjy5quhtkj8nh"
+ArmouryVault="*uid://cba3kaip0440"
 
 [display]
 

@@ -121,6 +121,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if weapons != null and weapons.is_aiming and state == MoveState.FLIGHT:
 		_set_state(MoveState.HOVER, "ADS air brake")
 
+	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED: return
 
 func _physics_process(delta: float) -> void:
 	if _takeoff_grace > 0.0:
@@ -235,9 +236,4 @@ func equip_weapon(new_weapon: WeaponData) -> void:
 	if weapons == null or new_weapon == null:
 		return
 	var arch: int = class_data.archetype if class_data != null else -1
-	if weapons.equip_weapon(weapons.active_slot, new_weapon, arch):
-		print("Looted [%s | PWR %d] %s" % [
-			new_weapon.get_rarity_name(),
-			new_weapon.power_level,
-			new_weapon.weapon_name
-		])
+	ArmouryVault.add_weapon(new_weapon)

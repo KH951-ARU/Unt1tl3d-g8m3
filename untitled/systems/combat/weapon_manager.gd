@@ -109,7 +109,7 @@ func get_active_weapon() -> WeaponData:
 func _process(delta: float) -> void:
 	# Run flash countdown on ALL peers so remote muzzle flashes turn off properly
 	_update_flash_timer(delta)
-
+	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED: return
 	if not is_multiplayer_authority():
 		return
 

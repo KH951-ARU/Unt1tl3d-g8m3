@@ -1,0 +1,133 @@
+[gd_scene format=3 uid="uid://w3bjir3o3dj1"]
+
+[ext_resource type="StyleBox" uid="uid://btyfem1i6riol" path="res://assets/stylebox/Forge_Panel.tres" id="1_whora"]
+[ext_resource type="Script" uid="uid://vl8emid3i0e2" path="res://ui/forge/forge_menu.gd" id="1_wi6cf"]
+[ext_resource type="Script" uid="uid://dhuy8p8qr47jh" path="res://systems/loadout/class data/Javelin_class_data.gd" id="2_23x6h"]
+[ext_resource type="Resource" uid="uid://bdx35uhqcakm6" path="res://systems/loadout/class data/ranger.tres" id="3_rfmih"]
+[ext_resource type="Resource" uid="uid://b6hprf0jqshkq" path="res://systems/loadout/class data/colossus.tres" id="4_0360h"]
+[ext_resource type="Resource" uid="uid://ssb3ee0wb48" path="res://systems/loadout/class data/storm.tres" id="5_swisb"]
+[ext_resource type="Resource" uid="uid://dripendacnqu6" path="res://systems/loadout/class data/interceptor.tres" id="6_ufehw"]
+
+[node name="ForgeMenu" type="Control" unique_id=289358937]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_wi6cf")
+class_presets = Array[ExtResource("2_23x6h")]([ExtResource("3_rfmih"), ExtResource("4_0360h"), ExtResource("5_swisb"), ExtResource("6_ufehw")])
+
+[node name="LeftPanel" type="PanelContainer" parent="." unique_id=37300718]
+custom_minimum_size = Vector2(340, 0)
+layout_mode = 1
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_top = -20.0
+offset_right = 40.0
+offset_bottom = 20.0
+grow_vertical = 2
+theme_override_styles/panel = ExtResource("1_whora")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="LeftPanel" unique_id=227139901]
+layout_mode = 2
+
+[node name="ClassHeader" type="Label" parent="LeftPanel/VBoxContainer" unique_id=693308645]
+layout_mode = 2
+text = "JAVELIN CHASSIS
+"
+
+[node name="ClassSelector" type="OptionButton" parent="LeftPanel/VBoxContainer" unique_id=1885578454]
+unique_name_in_owner = true
+layout_mode = 2
+selected = 0
+item_count = 4
+popup/item_0/text = "Ranger"
+popup/item_0/id = 0
+popup/item_1/text = "Colossus"
+popup/item_1/id = 1
+popup/item_2/text = "Storm"
+popup/item_2/id = 2
+popup/item_3/text = "Interceptor"
+popup/item_3/id = 3
+
+[node name="SuitColourHeader" type="Label" parent="LeftPanel/VBoxContainer" unique_id=1102153693]
+layout_mode = 2
+text = "ARMOR PLATING"
+
+[node name="ColourPresetRow" type="HBoxContainer" parent="LeftPanel/VBoxContainer" unique_id=183185979]
+layout_mode = 2
+
+[node name="StatsSeparator" type="HSeparator" parent="LeftPanel/VBoxContainer" unique_id=1816562874]
+layout_mode = 2
+
+[node name="StatsLabel" type="RichTextLabel" parent="LeftPanel/VBoxContainer" unique_id=1519682161]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Live Power Level, Armor, Shield, Flight Speed, Combo Type"
+
+[node name="CenterTurntableHint" type="Label" parent="." unique_id=255801269]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -186.5
+offset_top = -23.0
+offset_right = 186.5
+grow_horizontal = 2
+grow_vertical = 0
+text = "DRAG TO ROTATE SUIT]  •  [ESC / F] CLOSE FORGE"
+
+[node name="RightPanel" type="PanelContainer" parent="." unique_id=2140168270]
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -40.0
+offset_top = -20.0
+offset_bottom = 20.0
+grow_horizontal = 0
+grow_vertical = 2
+theme_override_styles/panel = ExtResource("1_whora")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="RightPanel" unique_id=1570475765]
+layout_mode = 2
+
+[node name="LoadoutHeader" type="Label" parent="RightPanel/VBoxContainer" unique_id=1382281409]
+layout_mode = 2
+text = "WEAPONS & GEAR"
+
+[node name="PrimarySlotbtn" type="Button" parent="RightPanel/VBoxContainer" unique_id=1883882130]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="SecondarySlotbtn" type="Button" parent="RightPanel/VBoxContainer" unique_id=295681388]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="VaultHeader" type="Label" parent="RightPanel/VBoxContainer" unique_id=1709942804]
+layout_mode = 2
+text = "ARMOURY VAULT (CLICK TO EQUIP)"
+
+[node name="VaultScroll" type="ScrollContainer" parent="RightPanel/VBoxContainer" unique_id=259542352]
+custom_minimum_size = Vector2(0, 260)
+layout_mode = 2
+
+[node name="VaultList" type="VBoxContainer" parent="RightPanel/VBoxContainer/VaultScroll" unique_id=635833062]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="InspectorPanel" type="Panel" parent="RightPanel/VBoxContainer" unique_id=303608222]
+layout_mode = 2
+theme_override_styles/panel = ExtResource("1_whora")
+
+[node name="InspectorLabel" type="RichTextLabel" parent="RightPanel/VBoxContainer/InspectorPanel" unique_id=37106769]
+unique_name_in_owner = true
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 23.0
