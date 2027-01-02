@@ -100,6 +100,14 @@ layout_mode = 2
 unique_name_in_owner = true
 layout_mode = 2
 
+[node name="GearQBtn" type="Button" parent="RightPanel/VBoxContainer" unique_id=1697899563]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="GearEBtn" type="Button" parent="RightPanel/VBoxContainer" unique_id=1830735528]
+unique_name_in_owner = true
+layout_mode = 2
+
 [node name="VaultHeader" type="Label" parent="RightPanel/VBoxContainer" unique_id=1709942804]
 layout_mode = 2
 text = "ARMOURY VAULT (CLICK TO EQUIP)"
