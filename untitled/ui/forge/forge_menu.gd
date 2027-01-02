@@ -3,12 +3,13 @@ extends Control
 
 @export var class_presets: Array[JavelinClassData] = [] # Drag ranger.tres, colossus.tres, storm.tres, interceptor.tres here
 
-@onready var class_selector: OptionButton = %ClassSelector
-@onready var stats_label: RichTextLabel = %StatsLabel
-@onready var primary_btn: Button = %PrimarySlotBtn
-@onready var secondary_btn: Button = %SecondarySlotBtn
-@onready var vault_list: VBoxContainer = %VaultList
-@onready var inspector_label: RichTextLabel = %InspectorLabel
+@onready var class_selector: OptionButton = find_child("ClassSelector", true, false)
+@onready var stats_label: RichTextLabel = find_child("StatsLabel", true, false)
+@onready var primary_btn: Button = find_child("PrimarySlotBtn", true, false)
+@onready var secondary_btn: Button = find_child("SecondarySlotBtn", true, false)
+@onready var vault_list: VBoxContainer = find_child("VaultList", true, false)
+@onready var inspector_label: RichTextLabel = find_child("InspectorLabel", true, false)
+
 
 var _player: Node3D
 var _weapons: WeaponManager
@@ -17,9 +18,12 @@ var _is_rotating_suit: bool = false
 
 func _ready() -> void:
 	visible = false
-	primary_btn.pressed.connect(func(): _select_slot(0))
-	secondary_btn.pressed.connect(func(): _select_slot(1))
-	class_selector.item_selected.connect(_on_class_selected)
+	if primary_btn != null:
+		primary_btn.pressed.connect(func(): _select_slot(0))
+	if secondary_btn != null:
+		secondary_btn.pressed.connect(func(): _select_slot(1))
+	if class_selector != null:
+		class_selector.item_selected.connect(_on_class_selected)
 	ArmouryVault.vault_updated.connect(_refresh_vault)
 
 	for preset in class_presets:

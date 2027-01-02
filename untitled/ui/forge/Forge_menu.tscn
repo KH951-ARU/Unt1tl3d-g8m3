@@ -41,16 +41,6 @@ text = "JAVELIN CHASSIS
 [node name="ClassSelector" type="OptionButton" parent="LeftPanel/VBoxContainer" unique_id=1885578454]
 unique_name_in_owner = true
 layout_mode = 2
-selected = 0
-item_count = 4
-popup/item_0/text = "Ranger"
-popup/item_0/id = 0
-popup/item_1/text = "Colossus"
-popup/item_1/id = 1
-popup/item_2/text = "Storm"
-popup/item_2/id = 2
-popup/item_3/text = "Interceptor"
-popup/item_3/id = 3
 
 [node name="SuitColourHeader" type="Label" parent="LeftPanel/VBoxContainer" unique_id=1102153693]
 layout_mode = 2
@@ -102,11 +92,11 @@ layout_mode = 2
 layout_mode = 2
 text = "WEAPONS & GEAR"
 
-[node name="PrimarySlotbtn" type="Button" parent="RightPanel/VBoxContainer" unique_id=1883882130]
+[node name="PrimarySlotBtn" type="Button" parent="RightPanel/VBoxContainer" unique_id=1883882130]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="SecondarySlotbtn" type="Button" parent="RightPanel/VBoxContainer" unique_id=295681388]
+[node name="SecondarySlotBtn" type="Button" parent="RightPanel/VBoxContainer" unique_id=295681388]
 unique_name_in_owner = true
 layout_mode = 2
 
