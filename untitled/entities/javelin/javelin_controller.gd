@@ -94,6 +94,10 @@ func apply_class_data(data: JavelinClassData) -> void:
 	if weapons != null:
 		weapons.validate_for_archetype(data.archetype)
 
+	var ability_mgr: AbilityManager = get_node_or_null("AbilityManager")
+	if ability_mgr != null:
+		ability_mgr.auto_equip_defaults_for_class(data.archetype)
+
 	print("Equipped Javelin class: %s" % data.class_name_str)
 
 func _unhandled_input(event: InputEvent) -> void:

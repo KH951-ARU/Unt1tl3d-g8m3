@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" uid="uid://c187qyqctsaj1" path="res://ui/hud/CombatHUD.tscn" id="4_0ov6u"]
 [ext_resource type="Resource" uid="uid://bdqkidnaax7kd" path="res://systems/loadout/weapons/Defender_ar.tres" id="4_lhc0j"]
 [ext_resource type="Resource" uid="uid://26cy3fiur55e" path="res://systems/loadout/weapons/Constrictor_shotgun.tres" id="5_r552m"]
+[ext_resource type="Script" uid="uid://cykrvj356iniu" path="res://systems/loadout/ability/ability_manager.gd" id="8_cc274"]
 
 [sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_olpnn"]
 properties/0/path = NodePath(".:position")
@@ -92,6 +93,9 @@ weapon_holder = NodePath("../CameraPivot/Weaponholder")
 muzzle_light = NodePath("../CameraPivot/Weaponholder/MuzzlePoint/MuzzleLight")
 muzzle_flash = NodePath("../CameraPivot/Weaponholder/MuzzlePoint/MuzzleFlash")
 spring_arm = NodePath("../CameraPivot/SpringArm3D")
+
+[node name="AbilityManager" type="Node" parent="." unique_id=1758199590]
+script = ExtResource("8_cc274")
 
 [node name="CombatHUD" parent="." unique_id=16523352 instance=ExtResource("4_0ov6u")]
 player_path = NodePath("..")

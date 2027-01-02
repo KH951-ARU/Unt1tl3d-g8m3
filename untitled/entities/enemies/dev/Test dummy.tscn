@@ -49,6 +49,6 @@ mesh = SubResource("SphereMesh_vvkay")
 script = ExtResource("1_c3kr8")
 metadata/_custom_type_script = "uid://b867mxf07xkyq"
 
-[node name="StatusLabel" type="Label3D" parent="." unique_id=361959411]
+[node name="StatusLabel" type="Label3D" parent="." unique_id=361959411 groups=["damageable"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.3185248, 0)
 billboard = 1
